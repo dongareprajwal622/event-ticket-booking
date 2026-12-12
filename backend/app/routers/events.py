@@ -7,7 +7,7 @@ from app.core.dependencies import get_current_user, get_event_service, require_a
 from app.models.event import EventCategory
 from app.models.user import User
 from app.schemas.common import ensure_utc_datetime
-from app.schemas.event import EventCreateRequest, EventResponse
+from app.schemas.event import EventCreateRequest, EventResponse, EventUpdateRequest
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -65,6 +65,27 @@ def create_event(
 ) -> EventResponse:
     """Create a new event (admin only)."""
     event = event_service.create_event(
+        code=payload.code,
+        name=payload.name,
+        venue=payload.venue,
+        category=payload.category.value,
+        starts_at=payload.starts_at,
+        price=payload.price,
+        seats_available=payload.seats_available,
+    )
+    return EventResponse.model_validate(event)
+
+
+@router.put("/{event_id}", response_model=EventResponse)
+def update_event(
+    event_id: int,
+    payload: EventUpdateRequest,
+    _admin: User = Depends(require_admin),
+    event_service: EventService = Depends(get_event_service),
+) -> EventResponse:
+    """Update an event (admin only)."""
+    event = event_service.update_event(
+        event_id,
         code=payload.code,
         name=payload.name,
         venue=payload.venue,

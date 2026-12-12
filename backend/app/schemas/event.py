@@ -35,6 +35,9 @@ class EventCreateRequest(BaseModel):
         return ensure_utc_datetime(value)
 
 
+EventUpdateRequest = EventCreateRequest
+
+
 class EventResponse(BaseModel):
     """Public representation of an event."""
 

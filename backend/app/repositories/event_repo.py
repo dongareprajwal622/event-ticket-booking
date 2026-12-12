@@ -83,3 +83,26 @@ class SQLAlchemyEventRepository:
         stmt = stmt.order_by(Event.starts_at.asc(), Event.id.asc())
         return list(self._db.scalars(stmt).all())
 
+    def update(
+        self,
+        event: Event,
+        *,
+        code: str,
+        name: str,
+        venue: str,
+        category: str,
+        starts_at: datetime,
+        price: Decimal,
+        seats_available: int,
+    ) -> Event:
+        event.code = code.strip()
+        event.name = name.strip()
+        event.venue = venue.strip()
+        event.category = category
+        event.starts_at = starts_at
+        event.price = price
+        event.seats_available = seats_available
+        self._db.commit()
+        self._db.refresh(event)
+        return event
+

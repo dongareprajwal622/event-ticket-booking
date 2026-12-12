@@ -48,3 +48,16 @@ class EventRepositoryProtocol(Protocol):
         min_price: Decimal | None = None,
         max_price: Decimal | None = None,
     ) -> list[Event]: ...
+
+    def update(
+        self,
+        event: Event,
+        *,
+        code: str,
+        name: str,
+        venue: str,
+        category: str,
+        starts_at: datetime,
+        price: Decimal,
+        seats_available: int,
+    ) -> Event: ...

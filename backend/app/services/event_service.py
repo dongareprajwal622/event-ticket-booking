@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from app.core.exceptions import ConflictError
+from app.core.exceptions import ConflictError, NotFoundError
 from app.models.event import Event
 from app.repositories.interfaces import EventRepositoryProtocol
 
@@ -63,5 +63,38 @@ class EventService:
             date_to=date_to,
             min_price=min_price,
             max_price=max_price,
+        )
+
+    def update_event(
+        self,
+        event_id: int,
+        *,
+        code: str,
+        name: str,
+        venue: str,
+        category: str,
+        starts_at: datetime,
+        price: Decimal,
+        seats_available: int,
+    ) -> Event:
+        """Update an existing event, preserving own code and blocking duplicates."""
+        event = self._event_repo.get_by_id(event_id)
+        if event is None:
+            raise NotFoundError(f"Event {event_id} not found")
+
+        normalized_code = code.strip()
+        existing = self._event_repo.get_by_code(normalized_code)
+        if existing is not None and existing.id != event_id:
+            raise ConflictError(f"Event with code '{normalized_code}' already exists")
+
+        return self._event_repo.update(
+            event,
+            code=normalized_code,
+            name=name.strip(),
+            venue=venue.strip(),
+            category=category,
+            starts_at=starts_at,
+            price=price,
+            seats_available=seats_available,
         )
 
