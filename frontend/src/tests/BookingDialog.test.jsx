@@ -36,7 +36,7 @@ describe("BookingDialog", () => {
     await user.clear(qtyInput);
     await user.type(qtyInput, "3");
 
-    expect(screen.getByText("$120.00")).toBeInTheDocument();
+    expect(screen.getByText("₹120")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /confirm booking/i }));
     expect(onConfirm).toHaveBeenCalledWith(5, 3);

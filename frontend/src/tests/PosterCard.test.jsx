@@ -27,7 +27,7 @@ describe("PosterCard", () => {
 
     const img = screen.getByRole("img", { name: "Neon Horizon Festival" });
     expect(img).toHaveAttribute("src", baseEvent.image_url);
-    expect(screen.getByText("$49.50")).toBeInTheDocument();
+    expect(screen.getByText("₹50")).toBeInTheDocument();
     expect(screen.getByText(/few left/i)).toBeInTheDocument();
     expect(screen.getByText("Skyline Arena")).toBeInTheDocument();
 

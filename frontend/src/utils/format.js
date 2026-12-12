@@ -21,11 +21,7 @@ export const CATEGORY_FALLBACK_BG = {
   theatre: "bg-cat-theatre text-white",
 };
 
-export function formatPrice(value) {
-  const num = Number(value);
-  if (Number.isNaN(num)) return "$0.00";
-  return `$${num.toFixed(2)}`;
-}
+export { formatPrice } from "./formatPrice";
 
 export function formatDateTime(isoString) {
   const date = new Date(isoString);

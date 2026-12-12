@@ -28,7 +28,7 @@ describe("EventCard", () => {
     expect(screen.getByText("Midnight Rock Live")).toBeInTheDocument();
     expect(screen.getByText("City Arena")).toBeInTheDocument();
     expect(screen.getByText(/concert/i)).toBeInTheDocument();
-    expect(screen.getByText("$49.50")).toBeInTheDocument();
+    expect(screen.getByText("₹50")).toBeInTheDocument();
     expect(screen.getByText(/12 seats left/i)).toBeInTheDocument();
 
     const bookBtn = screen.getByRole("button", { name: /^book$/i });

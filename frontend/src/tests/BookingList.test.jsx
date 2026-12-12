@@ -74,7 +74,7 @@ describe("BookingList", () => {
     render(<BookingList bookings={bookings} cancellingId={null} onCancel={onCancel} />);
 
     expect(screen.getByText("Upcoming Symphony")).toBeInTheDocument();
-    expect(screen.getByText("$90.00")).toBeInTheDocument();
+    expect(screen.getByText("₹90")).toBeInTheDocument();
     expect(screen.getByText("Cancelled Comedy Night")).toBeInTheDocument();
     expect(screen.getByText("Past Derby Match")).toBeInTheDocument();
 

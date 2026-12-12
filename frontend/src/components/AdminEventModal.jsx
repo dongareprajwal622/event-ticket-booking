@@ -18,7 +18,7 @@ const INITIAL_FORM = {
   venue: "",
   category: "concert",
   starts_at: "",
-  price: "25.00",
+  price: "999",
   seats_available: "50",
   image_url: "",
 };
@@ -90,7 +90,7 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
       venue: form.venue.trim(),
       category: form.category,
       starts_at: new Date(form.starts_at).toISOString(),
-      price: priceNum.toFixed(2),
+      price: String(priceNum),
       seats_available: seats,
       image_url: trimmedUrl || null,
     });
@@ -179,7 +179,7 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
 
           <Input
             id="ev-price"
-            label="Price ($)"
+            label="Ticket price (₹)"
             type="number"
             min="0"
             step="0.01"

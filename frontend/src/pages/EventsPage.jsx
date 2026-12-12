@@ -286,7 +286,7 @@ export default function EventsPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <Input
                       id="drawer-min-price"
-                      label="Min ($)"
+                      label="Min (₹)"
                       type="number"
                       min="0"
                       step="0.01"
@@ -296,7 +296,7 @@ export default function EventsPage() {
                     />
                     <Input
                       id="drawer-max-price"
-                      label="Max ($)"
+                      label="Max (₹)"
                       type="number"
                       min="0"
                       step="0.01"

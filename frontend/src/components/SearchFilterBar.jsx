@@ -94,14 +94,14 @@ export default function SearchFilterBar({
             <div className="grid grid-cols-2 gap-2">
               <Input
                 id="filter-min-price"
-                label="Min ($)"
+                label="Min (₹)"
                 type="number"
                 value={filters.min_price}
                 onChange={(e) => handleField("min_price", e.target.value)}
               />
               <Input
                 id="filter-max-price"
-                label="Max ($)"
+                label="Max (₹)"
                 type="number"
                 value={filters.max_price}
                 onChange={(e) => handleField("max_price", e.target.value)}

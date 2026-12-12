@@ -35,7 +35,7 @@ describe("EventDetailModal", () => {
     expect(screen.getByRole("heading", { name: "Monsoon Jazz Night" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /increase quantity/i }));
-    expect(screen.getByText("$70.00")).toBeInTheDocument();
+    expect(screen.getByText("₹70")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /confirm booking/i }));
     expect(onConfirm).toHaveBeenCalledWith(7, 2);
