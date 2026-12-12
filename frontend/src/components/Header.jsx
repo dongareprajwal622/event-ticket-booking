@@ -55,13 +55,13 @@ export default function Header() {
     setDropdownOpen(false);
     setMobileOpen(false);
     logout();
-    navigate("/login");
+    navigate("/");
   }
 
   function handleDebouncedSearch(query) {
     setSearchQuery(query);
-    if (query.trim() && location.pathname !== "/events" && isAuthenticated) {
-      navigate("/events");
+    if (query.trim() && location.pathname !== "/" && location.pathname !== "/events") {
+      navigate("/");
     }
   }
 
@@ -100,29 +100,24 @@ export default function Header() {
                   d="M5 4h18a2 2 0 0 1 2 2v5a3 3 0 0 0 0 6v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5a3 3 0 0 0 0-6V6a2 2 0 0 1 2-2Z"
                   fill="currentColor"
                 />
-                <path
-                  d="M9.5 9.5h9v2.2h-3.3V19h-2.4v-7.3H9.5V9.5Z"
-                  fill="#FFFFFF"
-                />
+                <path d="M9.5 9.5h9v2.2h-3.3V19h-2.4v-7.3H9.5V9.5Z" fill="#FFFFFF" />
               </svg>
               <span className="text-xl font-bold tracking-tight text-primary">TicketPulse</span>
             </Link>
 
-            {isAuthenticated && (
-              <div className="hidden max-w-xl flex-1 md:block">
-                <SearchBar
-                  value={searchQuery}
-                  onDebouncedChange={handleDebouncedSearch}
-                  onSubmitSearch={() => {
-                    if (location.pathname !== "/events") navigate("/events");
-                  }}
-                />
-              </div>
-            )}
+            <div className="hidden max-w-xl flex-1 md:block">
+              <SearchBar
+                value={searchQuery}
+                onDebouncedChange={handleDebouncedSearch}
+                onSubmitSearch={() => {
+                  if (location.pathname !== "/" && location.pathname !== "/events") navigate("/");
+                }}
+              />
+            </div>
           </div>
 
           {/* Right controls */}
-          <div className="hidden shrink-0 items-center gap-4 md:flex">
+          <div className="hidden shrink-0 items-center gap-3 md:flex">
             {isAuthenticated ? (
               <div className="relative" ref={menuRef}>
                 <button
@@ -159,7 +154,7 @@ export default function Header() {
 
                     <div className="space-y-2">
                       <Link
-                        to="/bookings"
+                        to="/my-bookings"
                         role="menuitem"
                         onClick={() => setDropdownOpen(false)}
                         className="block w-full rounded-md px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -179,12 +174,20 @@ export default function Header() {
                 )}
               </div>
             ) : (
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                Sign in
-              </Link>
+              <div className="flex items-center gap-2.5">
+                <Link
+                  to="/login"
+                  className="inline-flex items-center justify-center rounded-md border border-default bg-surface px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/register"
+                  className="inline-flex items-center justify-center rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  Register
+                </Link>
+              </div>
             )}
           </div>
 
@@ -207,28 +210,25 @@ export default function Header() {
         </div>
 
         {/* Mobile Search */}
-        {isAuthenticated && (
-          <div className="border-t border-default px-6 py-3 md:hidden lg:px-8">
-            <SearchBar
-              value={searchQuery}
-              onDebouncedChange={handleDebouncedSearch}
-              onSubmitSearch={() => {
-                if (location.pathname !== "/events") navigate("/events");
-              }}
-            />
-          </div>
-        )}
+        <div className="border-t border-default px-6 py-3 md:hidden lg:px-8">
+          <SearchBar
+            value={searchQuery}
+            onDebouncedChange={handleDebouncedSearch}
+            onSubmitSearch={() => {
+              if (location.pathname !== "/" && location.pathname !== "/events") navigate("/");
+            }}
+          />
+        </div>
       </div>
 
-      {/* Row 2: 50px CategoryStrip */}
-      {isAuthenticated && (
-        <CategoryStrip
-          selectedCategory={selectedCategory}
-          showAllGrid={showAllGrid}
-          onSelectCategory={handleCategorySelect}
-          isAdmin={isAdmin}
-        />
-      )}
+      {/* Row 2: 50px CategoryStrip (always visible; My Bookings/Admin only when logged in) */}
+      <CategoryStrip
+        selectedCategory={selectedCategory}
+        showAllGrid={showAllGrid}
+        onSelectCategory={handleCategorySelect}
+        isAuthenticated={isAuthenticated}
+        isAdmin={isAdmin}
+      />
 
       {/* Mobile Drawer */}
       {mobileOpen && (
@@ -248,11 +248,11 @@ export default function Header() {
                     </Badge>
                   </div>
                 </div>
-                <NavLink to="/events" onClick={() => setMobileOpen(false)} className={mobileLinkClass}>
+                <NavLink to="/" onClick={() => setMobileOpen(false)} className={mobileLinkClass}>
                   Events
                 </NavLink>
                 <NavLink
-                  to="/bookings"
+                  to="/my-bookings"
                   onClick={() => setMobileOpen(false)}
                   className={mobileLinkClass}
                 >
@@ -273,6 +273,9 @@ export default function Header() {
               </>
             ) : (
               <>
+                <NavLink to="/" onClick={() => setMobileOpen(false)} className={mobileLinkClass}>
+                  Events
+                </NavLink>
                 <NavLink to="/login" onClick={() => setMobileOpen(false)} className={mobileLinkClass}>
                   Sign in
                 </NavLink>

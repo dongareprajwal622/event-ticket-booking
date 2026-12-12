@@ -85,6 +85,8 @@ export const authApi = {
 };
 
 export const eventsApi = {
+  listPublicUpcoming: () => apiRequest("/public/events"),
+  searchPublic: (filters) => apiRequest("/public/events/search", { params: filters }),
   listUpcoming: () => apiRequest("/events"),
   search: (filters) => apiRequest("/events/search", { params: filters }),
   create: (payload) => apiRequest("/events", { method: "POST", body: payload }),

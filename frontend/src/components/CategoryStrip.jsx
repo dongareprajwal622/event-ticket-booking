@@ -12,16 +12,17 @@ export default function CategoryStrip({
   selectedCategory,
   showAllGrid,
   onSelectCategory,
+  isAuthenticated,
   isAdmin,
 }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const onEventsPage = location.pathname === "/events";
+  const onEventsPage = location.pathname === "/" || location.pathname === "/events";
 
   function handleCategoryClick(category) {
     onSelectCategory(category);
     if (!onEventsPage) {
-      navigate("/events");
+      navigate("/");
     }
   }
 
@@ -49,30 +50,34 @@ export default function CategoryStrip({
           })}
         </nav>
 
-        <nav aria-label="Account sections" className="hidden h-full items-center gap-6 md:flex">
-          <NavLink
-            to="/bookings"
-            className={({ isActive }) =>
-              `flex h-full shrink-0 items-center border-b-2 text-sm font-medium text-primary transition-colors hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                isActive ? "border-accent" : "border-transparent"
-              }`
-            }
-          >
-            My Bookings
-          </NavLink>
-          {isAdmin && (
+        {isAuthenticated && (
+          <nav aria-label="Account sections" className="hidden h-full items-center gap-6 md:flex">
             <NavLink
-              to="/admin"
+              to="/my-bookings"
               className={({ isActive }) =>
                 `flex h-full shrink-0 items-center border-b-2 text-sm font-medium text-primary transition-colors hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  isActive ? "border-accent" : "border-transparent"
+                  isActive || location.pathname === "/bookings"
+                    ? "border-accent"
+                    : "border-transparent"
                 }`
               }
             >
-              Admin
+              My Bookings
             </NavLink>
-          )}
-        </nav>
+            {isAdmin && (
+              <NavLink
+                to="/admin"
+                className={({ isActive }) =>
+                  `flex h-full shrink-0 items-center border-b-2 text-sm font-medium text-primary transition-colors hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    isActive ? "border-accent" : "border-transparent"
+                  }`
+                }
+              >
+                Admin
+              </NavLink>
+            )}
+          </nav>
+        )}
       </div>
     </div>
   );
