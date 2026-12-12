@@ -1,13 +1,10 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Annotated
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models.event import EventCategory
-from app.schemas.common import ensure_strict_int, ensure_utc_datetime
-
-StrictNonNegInt = Annotated[int, BeforeValidator(ensure_strict_int), Field(ge=0)]
+from app.schemas.common import StrictNonNegInt, StrictPositiveInt, ensure_utc_datetime
 
 
 class EventCreateRequest(BaseModel):
@@ -36,6 +33,12 @@ class EventCreateRequest(BaseModel):
 
 
 EventUpdateRequest = EventCreateRequest
+
+
+class AddSeatsRequest(BaseModel):
+    """Payload for adding seats to an event."""
+
+    seats: StrictPositiveInt
 
 
 class EventResponse(BaseModel):

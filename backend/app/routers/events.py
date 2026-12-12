@@ -7,7 +7,12 @@ from app.core.dependencies import get_current_user, get_event_service, require_a
 from app.models.event import EventCategory
 from app.models.user import User
 from app.schemas.common import ensure_utc_datetime
-from app.schemas.event import EventCreateRequest, EventResponse, EventUpdateRequest
+from app.schemas.event import (
+    AddSeatsRequest,
+    EventCreateRequest,
+    EventResponse,
+    EventUpdateRequest,
+)
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -105,4 +110,16 @@ def delete_event(
 ) -> None:
     """Delete an event if it has no confirmed bookings (admin only)."""
     event_service.delete_event(event_id)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventResponse)
+def add_seats(
+    event_id: int,
+    payload: AddSeatsRequest,
+    _admin: User = Depends(require_admin),
+    event_service: EventService = Depends(get_event_service),
+) -> EventResponse:
+    """Add seats to an existing event (admin only)."""
+    event = event_service.add_seats(event_id, payload.seats)
+    return EventResponse.model_validate(event)
 

@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models.booking import Booking, BookingStatus
@@ -118,4 +118,18 @@ class SQLAlchemyEventRepository:
     def delete(self, event: Event) -> None:
         self._db.delete(event)
         self._db.commit()
+
+    def add_seats(self, event_id: int, seats: int) -> Event | None:
+        stmt = (
+            update(Event)
+            .where(Event.id == event_id)
+            .values(seats_available=Event.seats_available + seats)
+        )
+        result = self._db.execute(stmt)
+        if result.rowcount == 0:
+            self._db.rollback()
+            return None
+        self._db.commit()
+        self._db.expire_all()
+        return self.get_by_id(event_id)
 

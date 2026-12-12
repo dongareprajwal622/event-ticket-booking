@@ -109,3 +109,10 @@ class EventService:
 
         self._event_repo.delete(event)
 
+    def add_seats(self, event_id: int, seats: int) -> Event:
+        """Atomically add whole seats to an event."""
+        updated = self._event_repo.add_seats(event_id, seats)
+        if updated is None:
+            raise NotFoundError(f"Event {event_id} not found")
+        return updated
+
