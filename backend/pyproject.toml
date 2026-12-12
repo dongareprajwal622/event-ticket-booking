@@ -13,7 +13,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 ignore = ["B008"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["app", "tests"]
+known-first-party = ["app", "tests", "scripts"]
 
 [tool.coverage.run]
 source = ["app"]
