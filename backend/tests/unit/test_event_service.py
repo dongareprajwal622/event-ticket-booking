@@ -18,6 +18,7 @@ class FakeEvent:
     starts_at: datetime
     price: Decimal
     seats_available: int
+    image_url: str | None = None
 
 
 class FakeEventRepository:
@@ -42,6 +43,7 @@ class FakeEventRepository:
         starts_at: datetime,
         price: Decimal,
         seats_available: int,
+        image_url: str | None = None,
     ) -> FakeEvent:
         event = FakeEvent(
             id=self._next_id,
@@ -52,6 +54,7 @@ class FakeEventRepository:
             starts_at=starts_at,
             price=price,
             seats_available=seats_available,
+            image_url=image_url,
         )
         self._next_id += 1
         self._events.append(event)
@@ -103,6 +106,7 @@ class FakeEventRepository:
         starts_at: datetime,
         price: Decimal,
         seats_available: int,
+        image_url: str | None = None,
     ) -> FakeEvent:
         event.code = code
         event.name = name
@@ -111,6 +115,7 @@ class FakeEventRepository:
         event.starts_at = starts_at
         event.price = price
         event.seats_available = seats_available
+        event.image_url = image_url
         return event
 
     def has_confirmed_bookings(self, event_id: int) -> bool:
@@ -390,4 +395,35 @@ def test_add_seats_missing_event_raises_not_found() -> None:
 
     with pytest.raises(NotFoundError):
         service.add_seats(999, 5)
+
+
+def test_create_and_update_event_preserves_image_url() -> None:
+    repo = FakeEventRepository()
+    service = EventService(repo)
+    starts_at = datetime.now(UTC) + timedelta(days=3)
+
+    created = service.create_event(
+        code="IMG-01",
+        name="Visual Concert",
+        venue="Arena",
+        category="concert",
+        starts_at=starts_at,
+        price=Decimal("40.00"),
+        seats_available=50,
+        image_url="https://images.unsplash.com/photo-1470225620780-dba8ba36b745",
+    )
+    assert created.image_url == "https://images.unsplash.com/photo-1470225620780-dba8ba36b745"
+
+    updated = service.update_event(
+        created.id,
+        code="IMG-01",
+        name="Visual Concert",
+        venue="Arena",
+        category="concert",
+        starts_at=starts_at,
+        price=Decimal("40.00"),
+        seats_available=50,
+        image_url="https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3",
+    )
+    assert updated.image_url == "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3"
 

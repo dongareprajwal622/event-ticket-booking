@@ -329,3 +329,74 @@ def test_add_seats_missing_event_returns_404(client: TestClient, db_session: Ses
     )
     assert response.status_code == 404
 
+
+def test_create_and_update_event_with_valid_image_url(
+    client: TestClient, db_session: Session
+) -> None:
+    admin = create_admin(db_session)
+    headers = auth_headers_for(admin)
+    img_url = "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=1200"
+
+    create_res = client.post(
+        "/api/events",
+        json=event_payload(code="IMG-CREATE", image_url=img_url),
+        headers=headers,
+    )
+    assert create_res.status_code == 201
+    created = create_res.json()
+    assert created["image_url"] == img_url
+
+    new_url = "http://example.com/poster.jpg"
+    update_res = client.put(
+        f"/api/events/{created['id']}",
+        json=event_payload(code="IMG-CREATE", image_url=new_url),
+        headers=headers,
+    )
+    assert update_res.status_code == 200
+    assert update_res.json()["image_url"] == new_url
+
+
+def test_create_event_allows_null_or_blank_image_url(
+    client: TestClient, db_session: Session
+) -> None:
+    admin = create_admin(db_session)
+    headers = auth_headers_for(admin)
+
+    res_null = client.post(
+        "/api/events",
+        json=event_payload(code="IMG-NULL", image_url=None),
+        headers=headers,
+    )
+    assert res_null.status_code == 201
+    assert res_null.json()["image_url"] is None
+
+    res_blank = client.post(
+        "/api/events",
+        json=event_payload(code="IMG-BLANK", image_url="   "),
+        headers=headers,
+    )
+    assert res_blank.status_code == 201
+    assert res_blank.json()["image_url"] is None
+
+
+@pytest.mark.parametrize(
+    "bad_url",
+    [
+        "ftp://example.com/poster.png",
+        "javascript:alert(1)",
+        "not-a-url",
+        "https://example.com/" + "a" * 490,
+    ],
+)
+def test_create_event_rejects_invalid_image_url(
+    client: TestClient, db_session: Session, bad_url: str
+) -> None:
+    admin = create_admin(db_session)
+    response = client.post(
+        "/api/events",
+        json=event_payload(code="IMG-BAD", image_url=bad_url),
+        headers=auth_headers_for(admin),
+    )
+    assert response.status_code == 422
+    assert "detail" in response.json()
+
