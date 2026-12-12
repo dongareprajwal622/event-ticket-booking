@@ -1,8 +1,15 @@
 export const CATEGORY_STYLES = {
-  concert: "bg-fuchsia-50 text-fuchsia-700 ring-fuchsia-200",
-  conference: "bg-indigo-50 text-indigo-700 ring-indigo-200",
-  sports: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  theatre: "bg-amber-50 text-amber-700 ring-amber-200",
+  concert: "bg-accent-pink/20 text-txt-dark ring-txt-dark/30",
+  conference: "bg-accent-indigo/20 text-txt-dark ring-txt-dark/30",
+  sports: "bg-tone-emerald/20 text-txt-dark ring-txt-dark/30",
+  theatre: "bg-tone-amber/20 text-txt-dark ring-txt-dark/30",
+};
+
+export const CATEGORY_BANNER_GRADIENTS = {
+  concert: "bg-cat-concert",
+  conference: "bg-cat-conference",
+  sports: "bg-cat-sports",
+  theatre: "bg-cat-theatre",
 };
 
 export const CATEGORIES = ["concert", "conference", "sports", "theatre"];
@@ -22,7 +29,18 @@ export function formatDateTime(isoString) {
   }).format(date);
 }
 
+export function getDateParts(isoString) {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) {
+    return { day: "--", month: "---", time: "" };
+  }
+  return {
+    day: String(date.getDate()).padStart(2, "0"),
+    month: new Intl.DateTimeFormat(undefined, { month: "short" }).format(date).toUpperCase(),
+    time: new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(date),
+  };
+}
+
 export function hasEventStarted(startsAt) {
   return new Date(startsAt).getTime() <= Date.now();
 }
-
