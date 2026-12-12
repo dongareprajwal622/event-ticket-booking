@@ -37,8 +37,18 @@ export default function Header() {
         setDropdownOpen(false);
       }
     }
+    function handleKeyDown(e) {
+      if (e.key === "Escape") {
+        setDropdownOpen(false);
+        setMobileOpen(false);
+      }
+    }
     document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   function handleLogout() {
@@ -63,26 +73,23 @@ export default function Header() {
   const mobileLinkClass = ({ isActive }) =>
     `inline-flex items-center justify-between rounded-md border px-3.5 py-2.5 text-sm font-medium transition-colors ${
       isActive
-        ? "border-rose bg-rose/10 text-rose-hover"
-        : "border-border bg-surface text-ink hover:bg-page"
+        ? "border-accent bg-accent text-white"
+        : "border-default bg-surface text-primary hover:bg-surface-muted"
     }`;
 
   return (
     <header className="sticky top-0 z-40 bg-surface">
-      {/* Row 1: 80px white header */}
-      <div className="border-b border-border bg-surface">
+      {/* Row 1: 80px header */}
+      <div className="relative z-50 border-b border-default bg-surface">
         <div className="mx-auto flex h-20 max-w-site items-center justify-between gap-6 px-6">
           <div className="flex flex-1 items-center gap-6">
             <Link
               to="/"
               onClick={resetDiscovery}
-              className="flex shrink-0 items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+              className="flex shrink-0 items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <span
-                className="inline-block h-3.5 w-3.5 rounded-sm bg-rose"
-                aria-hidden="true"
-              />
-              <span className="text-xl font-bold tracking-tight text-ink">TicketPulse</span>
+              <span className="inline-block h-3.5 w-3.5 rounded-sm bg-accent" aria-hidden="true" />
+              <span className="text-xl font-bold tracking-tight text-primary">TicketPulse</span>
             </Link>
 
             {isAuthenticated && (
@@ -108,9 +115,9 @@ export default function Header() {
                   aria-expanded={dropdownOpen}
                   aria-haspopup="menu"
                   aria-label="Account menu"
-                  className="inline-flex items-center gap-2.5 rounded-full border border-border bg-surface py-1 pl-1 pr-3 text-sm font-medium text-ink transition-colors hover:bg-page focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                  className="inline-flex items-center gap-2.5 rounded-full border border-default bg-surface py-1 pl-1 pr-3 text-sm font-medium text-primary transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-rose text-xs font-bold text-white">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">
                     {getInitials(user?.name)}
                   </span>
                   <span className="max-w-[110px] truncate">{user?.name}</span>
@@ -120,30 +127,45 @@ export default function Header() {
                 {dropdownOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-60 rounded-lg border border-border bg-surface p-4 text-ink shadow-lg"
+                    className="absolute right-0 z-50 mt-2 min-w-[260px] rounded-xl border border-default bg-surface p-4 text-primary shadow-lg"
                   >
-                    <div className="border-b border-border pb-3">
-                      <p className="truncate text-sm font-bold text-ink">{user?.name}</p>
+                    <div>
+                      <p className="truncate text-sm font-bold text-primary">{user?.name}</p>
                       <p className="truncate text-xs text-muted">{user?.email}</p>
-                      <div className="mt-2">
-                        <Badge tone={isAdmin ? "rose" : "ink"}>{user?.role}</Badge>
+                      <div className="mt-2.5">
+                        <Badge tone={isAdmin ? "accent" : "ink"} className="uppercase">
+                          {user?.role || "user"}
+                        </Badge>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={handleLogout}
-                      className="mt-3 w-full rounded-md border border-border px-3 py-1.5 text-left text-xs font-semibold text-rose-hover transition-colors hover:bg-rose hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
-                    >
-                      Sign out
-                    </button>
+
+                    <div className="my-3 border-t border-default" />
+
+                    <div className="space-y-2">
+                      <Link
+                        to="/bookings"
+                        role="menuitem"
+                        onClick={() => setDropdownOpen(false)}
+                        className="block w-full rounded-md px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      >
+                        My Bookings
+                      </Link>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleLogout}
+                        className="w-full rounded-md border border-default bg-surface px-3 py-2 text-left text-xs font-semibold text-primary transition-colors hover:border-accent hover:bg-accent hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      >
+                        Sign out
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center justify-center rounded-md bg-rose px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-rose-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                className="inline-flex items-center justify-center rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 Sign in
               </Link>
@@ -157,7 +179,7 @@ export default function Header() {
               onClick={() => setMobileOpen((o) => !o)}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-border text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-default bg-surface text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -170,7 +192,7 @@ export default function Header() {
 
         {/* Mobile Search */}
         {isAuthenticated && (
-          <div className="border-t border-border px-6 py-3 md:hidden">
+          <div className="border-t border-default px-6 py-3 md:hidden">
             <SearchBar
               value={searchQuery}
               onDebouncedChange={handleDebouncedSearch}
@@ -182,7 +204,7 @@ export default function Header() {
         )}
       </div>
 
-      {/* Row 2: #F0F0F0 50px CategoryStrip */}
+      {/* Row 2: 50px CategoryStrip */}
       {isAuthenticated && (
         <CategoryStrip
           selectedCategory={selectedCategory}
@@ -194,18 +216,19 @@ export default function Header() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-b border-border bg-surface px-6 py-4 md:hidden">
+        <div className="relative z-50 border-b border-default bg-surface px-6 py-4 shadow-lg md:hidden">
           <div className="flex flex-col gap-2">
             {isAuthenticated ? (
               <>
-                <div className="mb-2 flex items-center gap-3 rounded-md border border-border bg-page p-3">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-rose text-xs font-bold text-white">
+                <div className="mb-2 flex items-center gap-3 rounded-lg border border-default bg-surface-muted p-3">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">
                     {getInitials(user?.name)}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-ink">{user?.name}</p>
-                    <Badge tone={isAdmin ? "rose" : "ink"} className="mt-1">
-                      {user?.role}
+                    <p className="truncate text-sm font-bold text-primary">{user?.name}</p>
+                    <p className="truncate text-xs text-muted">{user?.email}</p>
+                    <Badge tone={isAdmin ? "accent" : "ink"} className="mt-1.5 uppercase">
+                      {user?.role || "user"}
                     </Badge>
                   </div>
                 </div>
@@ -252,4 +275,3 @@ export default function Header() {
     </header>
   );
 }
-

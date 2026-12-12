@@ -42,14 +42,14 @@ export default function SearchBar({ value, onDebouncedChange, onSubmitSearch }) 
         value={localValue}
         onChange={(e) => setLocalValue(e.target.value)}
         placeholder="Search events, concerts, sports, plays"
-        className="h-10 w-full rounded-md border border-border bg-surface pl-9 pr-9 text-sm text-ink placeholder-muted transition-colors focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/20"
+        className="h-10 w-full rounded-md border border-default bg-surface pl-9 pr-9 text-sm text-primary placeholder-text-muted transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
       />
       {localValue && (
         <button
           type="button"
           onClick={handleClear}
           aria-label="Clear search"
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted transition-colors hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

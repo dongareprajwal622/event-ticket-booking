@@ -26,7 +26,7 @@ export default function CategoryStrip({
   }
 
   return (
-    <div className="border-b border-border bg-strip">
+    <div className="border-b border-default bg-surface-strip">
       <div className="mx-auto flex h-[50px] max-w-site items-center justify-between gap-4 overflow-x-auto px-6">
         <nav aria-label="Event categories" className="flex h-full items-center gap-6">
           {CATEGORY_ITEMS.map(({ value, label }) => {
@@ -37,10 +37,10 @@ export default function CategoryStrip({
                 type="button"
                 onClick={() => handleCategoryClick(value)}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex h-full shrink-0 items-center border-b-2 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+                className={`flex h-full shrink-0 items-center border-b-2 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   isActive
-                    ? "border-rose font-semibold text-ink"
-                    : "border-transparent font-medium text-muted hover:text-ink"
+                    ? "border-accent font-semibold text-primary"
+                    : "border-transparent font-medium text-muted hover:text-primary"
                 }`}
               >
                 {label}
@@ -53,10 +53,10 @@ export default function CategoryStrip({
           <NavLink
             to="/bookings"
             className={({ isActive }) =>
-              `flex h-full shrink-0 items-center border-b-2 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+              `flex h-full shrink-0 items-center border-b-2 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 isActive
-                  ? "border-rose font-semibold text-ink"
-                  : "border-transparent text-muted hover:text-ink"
+                  ? "border-accent font-semibold text-primary"
+                  : "border-transparent text-muted hover:text-primary"
               }`
             }
           >
@@ -66,10 +66,10 @@ export default function CategoryStrip({
             <NavLink
               to="/admin"
               className={({ isActive }) =>
-                `flex h-full shrink-0 items-center border-b-2 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
+                `flex h-full shrink-0 items-center border-b-2 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   isActive
-                    ? "border-rose font-semibold text-ink"
-                    : "border-transparent text-muted hover:text-ink"
+                    ? "border-accent font-semibold text-primary"
+                    : "border-transparent text-muted hover:text-primary"
                 }`
               }
             >
@@ -81,4 +81,3 @@ export default function CategoryStrip({
     </div>
   );
 }
-

@@ -14,7 +14,7 @@ import RegisterPage from "./pages/RegisterPage";
 
 function AppShell() {
   return (
-    <div className="min-h-screen bg-page text-ink">
+    <div className="min-h-screen bg-surface-muted text-primary">
       <Header />
       <main>
         <Routes>
