@@ -53,3 +53,33 @@ class SQLAlchemyEventRepository:
         )
         return list(self._db.scalars(stmt).all())
 
+    def search(
+        self,
+        *,
+        name: str | None = None,
+        venue: str | None = None,
+        category: str | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
+        min_price: Decimal | None = None,
+        max_price: Decimal | None = None,
+    ) -> list[Event]:
+        stmt = select(Event)
+        if name and name.strip():
+            stmt = stmt.where(Event.name.ilike(f"%{name.strip()}%"))
+        if venue and venue.strip():
+            stmt = stmt.where(Event.venue.ilike(f"%{venue.strip()}%"))
+        if category:
+            stmt = stmt.where(Event.category == category)
+        if date_from is not None:
+            stmt = stmt.where(Event.starts_at >= date_from)
+        if date_to is not None:
+            stmt = stmt.where(Event.starts_at <= date_to)
+        if min_price is not None:
+            stmt = stmt.where(Event.price >= min_price)
+        if max_price is not None:
+            stmt = stmt.where(Event.price <= max_price)
+
+        stmt = stmt.order_by(Event.starts_at.asc(), Event.id.asc())
+        return list(self._db.scalars(stmt).all())
+

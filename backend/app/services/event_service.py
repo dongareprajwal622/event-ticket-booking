@@ -43,3 +43,25 @@ class EventService:
         reference_time = now or datetime.now(UTC)
         return self._event_repo.list_upcoming(now=reference_time)
 
+    def search_events(
+        self,
+        *,
+        name: str | None = None,
+        venue: str | None = None,
+        category: str | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
+        min_price: Decimal | None = None,
+        max_price: Decimal | None = None,
+    ) -> list[Event]:
+        """Search events using optional combinable filter criteria."""
+        return self._event_repo.search(
+            name=name,
+            venue=venue,
+            category=category,
+            date_from=date_from,
+            date_to=date_to,
+            min_price=min_price,
+            max_price=max_price,
+        )
+

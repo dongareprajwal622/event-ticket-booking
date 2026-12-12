@@ -1,11 +1,25 @@
-from fastapi import APIRouter, Depends, status
+from datetime import UTC, date, datetime, time
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, Query, status
 
 from app.core.dependencies import get_current_user, get_event_service, require_admin
+from app.models.event import EventCategory
 from app.models.user import User
+from app.schemas.common import ensure_utc_datetime
 from app.schemas.event import EventCreateRequest, EventResponse
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/events", tags=["events"])
+
+
+def _normalize_date_bound(value: datetime | date | None, *, end_of_day: bool) -> datetime | None:
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return ensure_utc_datetime(value)
+    bound_time = time.max if end_of_day else time.min
+    return datetime.combine(value, bound_time, tzinfo=UTC)
 
 
 @router.get("", response_model=list[EventResponse])
@@ -15,6 +29,31 @@ def list_upcoming_events(
 ) -> list[EventResponse]:
     """List upcoming events ordered by start date."""
     events = event_service.list_upcoming()
+    return [EventResponse.model_validate(e) for e in events]
+
+
+@router.get("/search", response_model=list[EventResponse])
+def search_events(
+    name: str | None = Query(default=None),
+    venue: str | None = Query(default=None),
+    category: EventCategory | None = Query(default=None),
+    date_from: datetime | date | None = Query(default=None),
+    date_to: datetime | date | None = Query(default=None),
+    min_price: Decimal | None = Query(default=None, ge=Decimal("0.00")),
+    max_price: Decimal | None = Query(default=None, ge=Decimal("0.00")),
+    _current_user: User = Depends(get_current_user),
+    event_service: EventService = Depends(get_event_service),
+) -> list[EventResponse]:
+    """Search events with optional combinable filters."""
+    events = event_service.search_events(
+        name=name,
+        venue=venue,
+        category=category.value if category else None,
+        date_from=_normalize_date_bound(date_from, end_of_day=False),
+        date_to=_normalize_date_bound(date_to, end_of_day=True),
+        min_price=min_price,
+        max_price=max_price,
+    )
     return [EventResponse.model_validate(e) for e in events]
 
 

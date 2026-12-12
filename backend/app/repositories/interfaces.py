@@ -36,3 +36,15 @@ class EventRepositoryProtocol(Protocol):
     ) -> Event: ...
 
     def list_upcoming(self, *, now: datetime) -> list[Event]: ...
+
+    def search(
+        self,
+        *,
+        name: str | None = None,
+        venue: str | None = None,
+        category: str | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
+        min_price: Decimal | None = None,
+        max_price: Decimal | None = None,
+    ) -> list[Event]: ...
