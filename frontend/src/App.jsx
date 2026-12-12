@@ -6,7 +6,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { DiscoveryProvider } from "./context/DiscoveryContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
-import { RouteWipe, useSmoothScroll } from "./motion";
+import { Preloader, RouteWipe, useSmoothScroll } from "./motion";
 import AdminPage from "./pages/AdminPage";
 import EventsPage from "./pages/EventsPage";
 import LoginPage from "./pages/LoginPage";
@@ -18,7 +18,8 @@ function AppShell() {
   const location = useLocation();
 
   return (
-    <div className="min-h-screen bg-paper text-ink transition-colors duration-200 dark:bg-ink dark:text-paper">
+    <div className="min-h-screen bg-bone text-ink transition-colors duration-200 dark:bg-ink dark:text-bone">
+      <Preloader />
       <Navbar />
       <main>
         <RouteWipe routeKey={location.pathname}>

@@ -83,32 +83,32 @@ export default function Navbar() {
   }
 
   const mobileLinkClass = ({ isActive }) =>
-    `inline-flex items-center justify-between rounded border px-3.5 py-2.5 text-sm font-medium transition ${
+    `inline-flex items-center justify-between rounded border px-3.5 py-2.5 font-mono text-xs uppercase tracking-wider transition-colors ${
       isActive
-        ? "border-ink bg-ink text-paper dark:border-paper dark:bg-paper dark:text-ink"
-        : "border-ink/15 text-ink hover:border-ink dark:border-paper/15 dark:text-paper dark:hover:border-paper"
+        ? "border-ink bg-ink text-bone dark:border-bone dark:bg-bone dark:text-ink"
+        : "border-ink/20 text-ink hover:border-ink dark:border-bone/20 dark:text-bone dark:hover:border-bone"
     }`;
 
   return (
     <motion.header
       animate={{ y: hidden ? "-100%" : "0%" }}
-      transition={{ duration: prefersReduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-      className="sticky top-0 z-40 border-b border-ink/20 bg-paper/95 backdrop-blur-sm will-change-transform dark:border-paper/20 dark:bg-ink/95"
+      transition={{ duration: prefersReduced ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
+      className="sticky top-0 z-40 border-b border-ink/20 bg-bone will-change-transform dark:border-bone/20 dark:bg-ink"
     >
       {/* Row 1 */}
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link
           to="/"
           onClick={resetDiscovery}
-          className="flex shrink-0 items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion"
+          className="flex shrink-0 items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
         >
           <motion.span
-            animate={{ scale: scrolled && !prefersReduced ? 0.9 : 1 }}
-            transition={{ type: "spring", stiffness: 160, damping: 24 }}
-            className="inline-flex items-baseline gap-1 font-display text-xl font-black tracking-tight text-ink will-change-transform dark:text-paper sm:text-2xl"
+            animate={{ scale: scrolled && !prefersReduced ? 0.92 : 1 }}
+            transition={{ type: "spring", stiffness: 140, damping: 24 }}
+            className="inline-flex items-baseline gap-1 font-display text-2xl uppercase tracking-tight text-ink will-change-transform dark:text-bone sm:text-3xl"
           >
             <span>TicketPulse</span>
-            <span className="inline-block h-2 w-2 rounded-full bg-vermilion" aria-hidden="true" />
+            <span className="inline-block h-2 w-2 bg-signal" aria-hidden="true" />
           </motion.span>
         </Link>
 
@@ -135,9 +135,9 @@ export default function Navbar() {
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            className="rounded border border-ink/25 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-ink transition hover:border-vermilion hover:text-vermilion focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion dark:border-paper/25 dark:text-paper"
+            className="rounded border border-ink/25 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-ink transition-colors hover:border-signal hover:text-signal focus:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:border-bone/25 dark:text-bone dark:hover:border-signal dark:hover:text-signal"
           >
-            {isDark ? "Paper" : "Ink"}
+            {isDark ? "Bone" : "Ink"}
           </button>
 
           {isAuthenticated ? (
@@ -148,9 +148,9 @@ export default function Navbar() {
                 aria-expanded={dropdownOpen}
                 aria-haspopup="menu"
                 aria-label="Account menu"
-                className="inline-flex items-center gap-2 rounded border border-ink/30 bg-paper px-2 py-1 font-mono text-xs font-bold text-ink transition hover:border-vermilion focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion dark:border-paper/30 dark:bg-ink dark:text-paper"
+                className="inline-flex items-center gap-2 rounded border border-ink/30 bg-bone px-2 py-1 font-mono text-xs font-bold text-ink transition-colors hover:border-signal focus:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:border-bone/30 dark:bg-ink dark:text-bone"
               >
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-sm bg-ink text-[11px] text-paper dark:bg-paper dark:text-ink">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-sm bg-ink text-[11px] text-bone dark:bg-bone dark:text-ink">
                   {getInitials(user?.name)}
                 </span>
                 <span className="max-w-[96px] truncate font-sans font-medium">{user?.name}</span>
@@ -159,20 +159,20 @@ export default function Navbar() {
               {dropdownOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-60 rounded border border-ink bg-paper p-3.5 text-ink dark:border-paper/40 dark:bg-ink dark:text-paper"
+                  className="absolute right-0 mt-2 w-60 rounded border border-ink bg-bone p-3.5 text-ink dark:border-bone dark:bg-ink dark:text-bone"
                 >
-                  <div className="border-b border-ink/15 pb-3 dark:border-paper/15">
-                    <p className="truncate font-display text-base font-bold">{user?.name}</p>
+                  <div className="border-b border-ink/15 pb-3 dark:border-bone/15">
+                    <p className="truncate font-display text-lg uppercase">{user?.name}</p>
                     <p className="truncate font-mono text-xs text-muted">{user?.email}</p>
                     <div className="mt-2">
-                      <Badge tone={isAdmin ? "vermilion" : "ink"}>{user?.role}</Badge>
+                      <Badge tone={isAdmin ? "signal" : "ink"}>{user?.role}</Badge>
                     </div>
                   </div>
                   <button
                     type="button"
                     role="menuitem"
                     onClick={handleLogout}
-                    className="mt-2.5 w-full rounded border border-vermilion/40 px-3 py-1.5 text-left font-mono text-xs font-medium uppercase tracking-wider text-vermilion transition hover:bg-vermilion hover:text-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion"
+                    className="mt-2.5 w-full rounded border border-signal px-3 py-1.5 text-left font-mono text-xs font-medium uppercase tracking-wider text-signal transition-colors hover:bg-signal hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                   >
                     Sign out
                   </button>
@@ -183,13 +183,13 @@ export default function Navbar() {
             <div className="flex items-center gap-2">
               <NavLink
                 to="/login"
-                className="px-3 py-1.5 text-sm font-medium text-ink transition hover:text-vermilion dark:text-paper"
+                className="px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-ink transition-colors hover:text-signal dark:text-bone"
               >
                 Sign in
               </NavLink>
               <NavLink
                 to="/register"
-                className="rounded border border-ink bg-ink px-3.5 py-1.5 text-sm font-medium text-paper transition hover:border-vermilion hover:bg-vermilion dark:border-paper dark:bg-paper dark:text-ink"
+                className="rounded border border-ink bg-ink px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider text-bone transition-colors hover:border-signal hover:bg-signal hover:text-ink dark:border-bone dark:bg-bone dark:text-ink"
               >
                 Register
               </NavLink>
@@ -203,16 +203,16 @@ export default function Navbar() {
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            className="rounded border border-ink/25 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-ink dark:border-paper/25 dark:text-paper"
+            className="rounded border border-ink/25 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-ink dark:border-bone/25 dark:text-bone"
           >
-            {isDark ? "Paper" : "Ink"}
+            {isDark ? "Bone" : "Ink"}
           </button>
           <button
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded border border-ink/25 text-ink dark:border-paper/25 dark:text-paper"
+            className="inline-flex h-9 w-9 items-center justify-center rounded border border-ink/25 text-ink dark:border-bone/25 dark:text-bone"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -225,7 +225,7 @@ export default function Navbar() {
 
       {/* Mobile SearchBar */}
       {isAuthenticated && (
-        <div className="border-t border-ink/10 px-4 py-2.5 dark:border-paper/10 md:hidden">
+        <div className="border-t border-ink/15 px-4 py-2.5 dark:border-bone/15 md:hidden">
           <SearchBar
             value={searchQuery}
             onDebouncedChange={handleDebouncedSearch}
@@ -248,22 +248,22 @@ export default function Navbar() {
 
       {/* Mobile menu drawer */}
       {mobileOpen && (
-        <div className="border-t border-ink/20 bg-paper px-4 py-4 dark:border-paper/20 dark:bg-ink md:hidden">
+        <div className="border-t border-ink/20 bg-bone px-4 py-4 dark:border-bone/20 dark:bg-ink md:hidden">
           <div className="flex flex-col gap-2">
             <span className="mb-1 font-mono text-[11px] uppercase tracking-widest text-muted">
               Pune, IN
             </span>
             {isAuthenticated ? (
               <>
-                <div className="mb-2 flex items-center gap-3 rounded border border-ink/20 p-3 dark:border-paper/20">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-sm bg-ink font-mono text-xs font-bold text-paper dark:bg-paper dark:text-ink">
+                <div className="mb-2 flex items-center gap-3 rounded border border-ink/20 p-3 dark:border-bone/20">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-sm bg-ink font-mono text-xs font-bold text-bone dark:bg-bone dark:text-ink">
                     {getInitials(user?.name)}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-display text-sm font-bold text-ink dark:text-paper">
+                    <p className="truncate font-display text-base uppercase text-ink dark:text-bone">
                       {user?.name}
                     </p>
-                    <Badge tone={isAdmin ? "vermilion" : "ink"} className="mt-1">
+                    <Badge tone={isAdmin ? "signal" : "ink"} className="mt-1">
                       {user?.role}
                     </Badge>
                   </div>

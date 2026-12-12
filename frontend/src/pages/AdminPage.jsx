@@ -99,19 +99,19 @@ export default function AdminPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-ink/15 pb-5 dark:border-paper/15 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b-2 border-ink pb-5 dark:border-bone sm:flex-row sm:items-end">
         <div>
-          <span className="font-mono text-xs uppercase tracking-widest text-vermilion">
+          <span className="font-mono text-xs uppercase tracking-widest text-signal">
             Box office desk
           </span>
-          <h1 className="mt-1 font-display text-3xl font-black tracking-tight">
+          <h1 className="mt-1 font-display text-4xl uppercase tracking-tight sm:text-5xl">
             Admin Ledger
           </h1>
         </div>
         <Button onClick={openCreate}>+ Create event</Button>
       </div>
 
-      {/* Plain ink & paper summary strip */}
+      {/* Plain ink & bone summary strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card className="p-4">
           <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
@@ -136,7 +136,7 @@ export default function AdminPage() {
       {error && (
         <div
           role="alert"
-          className="rounded border border-vermilion bg-vermilion/10 p-4 text-sm text-vermilion"
+          className="rounded border border-signal bg-signal/10 p-4 text-sm text-signal"
         >
           {error}
         </div>
@@ -153,8 +153,8 @@ export default function AdminPage() {
         <>
           <Card className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-ink/15 text-left text-sm dark:divide-paper/15">
-                <thead className="border-b border-ink/20 bg-ink/5 font-mono text-[11px] uppercase tracking-wider text-muted dark:border-paper/20 dark:bg-paper/5">
+              <table className="min-w-full divide-y divide-ink/15 text-left text-sm dark:divide-bone/15">
+                <thead className="border-b border-ink/20 bg-ink/5 font-mono text-[11px] uppercase tracking-wider text-muted dark:border-bone/20 dark:bg-bone/5">
                   <tr>
                     <th className="px-4 py-3">Code</th>
                     <th className="px-4 py-3">Event</th>
@@ -165,9 +165,9 @@ export default function AdminPage() {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-ink/10 dark:divide-paper/10">
+                <tbody className="divide-y divide-ink/10 dark:divide-bone/10">
                   {events.map((event) => (
-                    <tr key={event.id} className="hover:bg-ink/5 dark:hover:bg-paper/5">
+                    <tr key={event.id} className="hover:bg-ink/5 dark:hover:bg-bone/5">
                       <td className="px-4 py-3 font-mono text-xs font-bold">{event.code}</td>
                       <td className="px-4 py-3">
                         <div className="font-semibold">{event.name}</div>
@@ -181,7 +181,7 @@ export default function AdminPage() {
                       </td>
                       <td className="px-4 py-3 font-mono font-bold">{formatPrice(event.price)}</td>
                       <td className="px-4 py-3">
-                        <Badge tone={event.seats_available === 0 ? "vermilion" : "ink"}>
+                        <Badge tone={event.seats_available === 0 ? "signal" : "ink"}>
                           {event.seats_available}
                         </Badge>
                       </td>
@@ -228,15 +228,15 @@ export default function AdminPage() {
               <Card key={event.id} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="font-mono text-xs font-bold text-vermilion">{event.code}</span>
-                    <h2 className="font-display text-lg font-bold">{event.name}</h2>
+                    <span className="font-mono text-xs font-bold text-signal">{event.code}</span>
+                    <h2 className="font-display text-xl uppercase">{event.name}</h2>
                     <p className="font-mono text-xs text-muted">
                       {event.venue} • {formatDateTime(event.starts_at)}
                     </p>
                   </div>
                   <Badge tone="ink">{event.category}</Badge>
                 </div>
-                <div className="flex items-center justify-between border-t border-ink/15 pt-3 dark:border-paper/15">
+                <div className="flex items-center justify-between border-t border-ink/15 pt-3 dark:border-bone/15">
                   <span className="font-mono text-sm font-bold">
                     {formatPrice(event.price)} • {event.seats_available} seats
                   </span>

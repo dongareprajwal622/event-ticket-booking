@@ -1,4 +1,4 @@
-import { RollingDigit } from "../../motion";
+import { RollingNumber } from "../../motion";
 
 export default function Stepper({ id, label, value, min = 1, max, onChange }) {
   const numeric = Number(value);
@@ -21,8 +21,8 @@ export default function Stepper({ id, label, value, min = 1, max, onChange }) {
           >
             {label}
           </label>
-          <span className="font-mono text-xs text-vermilion" aria-hidden="true">
-            ×<RollingDigit value={value || 0} className="ml-0.5 font-bold" />
+          <span className="font-mono text-xs text-signal" aria-hidden="true">
+            ×<RollingNumber value={value || 0} className="ml-0.5 font-bold" />
           </span>
         </div>
       )}
@@ -32,7 +32,7 @@ export default function Stepper({ id, label, value, min = 1, max, onChange }) {
           onClick={() => step(-1)}
           disabled={!canDecrement}
           aria-label="Decrease quantity"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded border border-ink/30 bg-paper font-mono text-lg font-bold text-ink transition hover:border-ink hover:bg-ink hover:text-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion disabled:cursor-not-allowed disabled:opacity-35 dark:border-paper/30 dark:bg-ink dark:text-paper dark:hover:border-paper dark:hover:bg-paper dark:hover:text-ink"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded border border-ink/30 bg-bone font-mono text-lg font-bold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-bone focus:outline-none focus-visible:ring-2 focus-visible:ring-signal disabled:cursor-not-allowed disabled:opacity-35 dark:border-bone/30 dark:bg-ink dark:text-bone dark:hover:border-bone dark:hover:bg-bone dark:hover:text-ink"
         >
           −
         </button>
@@ -45,7 +45,7 @@ export default function Stepper({ id, label, value, min = 1, max, onChange }) {
           step={1}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-11 w-full rounded border border-ink/30 bg-paper px-3 text-center font-mono text-base font-bold text-ink focus:border-vermilion focus:outline-none dark:border-paper/30 dark:bg-ink dark:text-paper"
+          className="h-11 w-full rounded border border-ink/30 bg-bone px-3 text-center font-mono text-base font-bold text-ink focus:border-signal focus:outline-none dark:border-bone/30 dark:bg-ink dark:text-bone"
         />
 
         <button
@@ -53,7 +53,7 @@ export default function Stepper({ id, label, value, min = 1, max, onChange }) {
           onClick={() => step(1)}
           disabled={!canIncrement}
           aria-label="Increase quantity"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded border border-ink/30 bg-paper font-mono text-lg font-bold text-ink transition hover:border-ink hover:bg-ink hover:text-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion disabled:cursor-not-allowed disabled:opacity-35 dark:border-paper/30 dark:bg-ink dark:text-paper dark:hover:border-paper dark:hover:bg-paper dark:hover:text-ink"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded border border-ink/30 bg-bone font-mono text-lg font-bold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-bone focus:outline-none focus-visible:ring-2 focus-visible:ring-signal disabled:cursor-not-allowed disabled:opacity-35 dark:border-bone/30 dark:bg-ink dark:text-bone dark:hover:border-bone dark:hover:bg-bone dark:hover:text-ink"
         >
           +
         </button>

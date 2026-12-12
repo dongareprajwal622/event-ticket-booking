@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { RollingNumber } from "../motion";
 import { formatDateTime, formatPrice } from "../utils/format";
 import { Button, Modal, Stepper } from "./ui";
 
@@ -44,7 +45,7 @@ export default function BookingDialog({ event, loading, error, onClose, onConfir
       {activeError && (
         <div
           role="alert"
-          className="mt-4 rounded border border-vermilion bg-vermilion/10 px-4 py-3 text-sm text-vermilion"
+          className="mt-4 rounded border border-signal bg-signal/10 px-4 py-3 text-sm font-medium text-signal"
         >
           {activeError}
         </div>
@@ -60,9 +61,9 @@ export default function BookingDialog({ event, loading, error, onClose, onConfir
           onChange={setQuantity}
         />
 
-        <div className="flex items-center justify-between border-t border-ink/15 pt-4 dark:border-paper/15">
+        <div className="flex items-center justify-between border-t border-ink/15 pt-4 dark:border-bone/15">
           <span className="font-mono text-xs uppercase tracking-wider text-muted">Total price</span>
-          <span className="font-mono text-xl font-bold">{formatPrice(total)}</span>
+          <RollingNumber value={formatPrice(total)} className="text-xl font-bold text-signal" />
         </div>
 
         <div className="flex items-center justify-end gap-2">

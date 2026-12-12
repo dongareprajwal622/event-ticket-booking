@@ -22,7 +22,7 @@ export default function SearchFilterBar({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="flex flex-col gap-3 border-b border-ink/20 pb-3 dark:border-paper/20 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 border-b border-ink/20 pb-3 dark:border-bone/20 sm:flex-row sm:items-center">
         <div className="flex-1">
           <Input
             id="filter-name"
@@ -69,7 +69,7 @@ export default function SearchFilterBar({
                 id="filter-category"
                 value={filters.category}
                 onChange={(e) => handleField("category", e.target.value)}
-                className="mt-1 block w-full rounded border border-ink/25 bg-paper px-3 py-2 text-sm capitalize dark:border-paper/25 dark:bg-ink"
+                className="mt-1 block w-full rounded border border-ink/25 bg-bone px-3 py-2 text-sm capitalize dark:border-bone/25 dark:bg-ink"
               >
                 <option value="">All</option>
                 {CATEGORIES.map((cat) => (

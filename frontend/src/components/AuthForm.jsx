@@ -46,38 +46,39 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
     <motion.div
       initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: prefersReduced ? 0.12 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: prefersReduced ? 0.12 : 0.3, ease: [0.22, 1, 0.36, 1] }}
       className="w-full max-w-md"
     >
       <Card className="p-7 sm:p-9">
         <div className="mb-6">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-vermilion">
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-signal">
             {isRegister ? "Create account" : "Welcome back"}
           </span>
-          <h1 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-ink dark:text-paper">
+          <h1 className="mt-1.5 font-display text-4xl uppercase tracking-tight text-ink dark:text-bone">
             {isRegister ? "Join the list." : "Step inside."}
           </h1>
           <p className="mt-1.5 text-sm text-muted">
             {isRegister
               ? "Sign up to book live concerts, sports, and theatre across Pune."
-              : "Sign in to explore upcoming shows and view your passes."}
+              : "Sign in to check tonight's lineup and your ticket stubs."}
           </p>
         </div>
 
         {activeError && (
           <div
             role="alert"
-            className="mb-5 rounded-md border border-vermilion/40 bg-vermilion/10 px-4 py-3 text-sm text-vermilion"
+            className="mb-5 rounded border border-signal bg-signal/10 px-4 py-3 text-sm font-medium text-signal"
           >
             {activeError}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           {isRegister && (
             <Input
               id="auth-name"
               label="Full name"
+              variant="underline"
               icon={User}
               type="text"
               autoComplete="name"
@@ -90,6 +91,7 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
           <Input
             id="auth-email"
             label="Email address"
+            variant="underline"
             icon={Mail}
             type="email"
             autoComplete="email"
@@ -101,6 +103,7 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
           <Input
             id="auth-password"
             label="Password"
+            variant="underline"
             icon={Lock}
             type={showPassword ? "text" : "password"}
             autoComplete={isRegister ? "new-password" : "current-password"}
@@ -112,7 +115,7 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide secret input" : "Reveal secret input"}
-                className="rounded p-1 text-muted transition hover:text-vermilion focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion"
+                className="rounded p-1 text-muted transition-colors hover:text-signal focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -134,13 +137,13 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
           </Button>
         </form>
 
-        <p className="mt-6 border-t border-ink/10 pt-5 text-center text-sm text-muted dark:border-paper/10">
+        <p className="mt-6 border-t border-ink/15 pt-5 text-center text-sm text-muted dark:border-bone/15">
           {isRegister ? (
             <>
               Already have an account?{" "}
               <Link
                 to="/login"
-                className="font-semibold text-vermilion underline-offset-4 hover:underline"
+                className="font-semibold text-signal underline-offset-4 hover:underline"
               >
                 Sign in
               </Link>
@@ -150,7 +153,7 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
               New to TicketPulse?{" "}
               <Link
                 to="/register"
-                className="font-semibold text-vermilion underline-offset-4 hover:underline"
+                className="font-semibold text-signal underline-offset-4 hover:underline"
               >
                 Create an account
               </Link>

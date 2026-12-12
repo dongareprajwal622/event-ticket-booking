@@ -31,7 +31,7 @@ export default function HorizontalScrollSection({ header, children }) {
             type="button"
             onClick={() => scrollByDirection(-1)}
             aria-label="Scroll section left"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-ink/15 bg-surface text-ink shadow-sm transition hover:border-vermilion hover:text-vermilion dark:border-paper/15 dark:bg-ink-surface dark:text-paper"
+            className="inline-flex h-9 w-9 items-center justify-center rounded border border-ink/25 bg-bone text-ink transition-colors hover:border-signal hover:text-signal dark:border-bone/25 dark:bg-ink dark:text-bone dark:hover:border-signal dark:hover:text-signal"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -39,7 +39,7 @@ export default function HorizontalScrollSection({ header, children }) {
             type="button"
             onClick={() => scrollByDirection(1)}
             aria-label="Scroll section right"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-ink/15 bg-surface text-ink shadow-sm transition hover:border-vermilion hover:text-vermilion dark:border-paper/15 dark:bg-ink-surface dark:text-paper"
+            className="inline-flex h-9 w-9 items-center justify-center rounded border border-ink/25 bg-bone text-ink transition-colors hover:border-signal hover:text-signal dark:border-bone/25 dark:bg-ink dark:text-bone dark:hover:border-signal dark:hover:text-signal"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>

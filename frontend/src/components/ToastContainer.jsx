@@ -2,9 +2,9 @@ import { X } from "lucide-react";
 import { useToast } from "../hooks/useToast";
 
 const STYLE_BY_TYPE = {
-  success: "border-ink bg-paper text-ink dark:border-paper dark:bg-ink dark:text-paper",
-  error: "border-vermilion bg-paper text-vermilion dark:bg-ink",
-  info: "border-ink/40 bg-paper text-ink dark:border-paper/40 dark:bg-ink dark:text-paper",
+  success: "border-ink bg-bone text-ink dark:border-bone dark:bg-ink dark:text-bone",
+  error: "border-signal bg-bone text-signal dark:bg-ink",
+  info: "border-ink/40 bg-bone text-ink dark:border-bone/40 dark:bg-ink dark:text-bone",
 };
 
 export default function ToastContainer() {
@@ -30,7 +30,7 @@ export default function ToastContainer() {
             type="button"
             onClick={() => removeToast(toast.id)}
             aria-label="Dismiss notification"
-            className="rounded p-0.5 text-muted transition hover:text-vermilion focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion"
+            className="rounded p-0.5 text-muted transition-colors hover:text-signal focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

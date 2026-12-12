@@ -32,12 +32,12 @@ export default function EventCard({ event, onBook, style }) {
         </div>
 
         <div className="mt-4 flex items-start gap-3">
-          <div className="rounded border border-ink/25 px-2.5 py-1 text-center dark:border-paper/25">
-            <span className="block font-mono text-[9px] font-bold text-vermilion">{month}</span>
-            <span className="block font-display text-xl font-black leading-none">{day}</span>
+          <div className="rounded border border-ink/25 px-2.5 py-1 text-center dark:border-bone/25">
+            <span className="block font-mono text-[9px] font-bold text-signal">{month}</span>
+            <span className="block font-display text-2xl leading-none">{day}</span>
           </div>
           <div>
-            <h2 className="font-display text-lg font-bold text-ink dark:text-paper">
+            <h2 className="font-display text-xl uppercase leading-tight text-ink dark:text-bone">
               {event.name}
             </h2>
             <p className="mt-0.5 text-sm text-muted">{event.venue}</p>
@@ -46,14 +46,14 @@ export default function EventCard({ event, onBook, style }) {
         </div>
 
         <div className="mt-4">
-          <Badge tone={soldOut || event.seats_available < 20 ? "vermilion" : "ink"}>
+          <Badge tone={soldOut || event.seats_available < 20 ? "signal" : "ink"}>
             {event.seats_available} seats left
           </Badge>
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between border-t border-ink/15 pt-4 dark:border-paper/15">
-        <span className="font-mono text-lg font-bold text-ink dark:text-paper">
+      <div className="mt-5 flex items-center justify-between border-t border-ink/15 pt-4 dark:border-bone/15">
+        <span className="font-mono text-lg font-bold text-ink dark:text-bone">
           {formatPrice(event.price)}
         </span>
         <Button variant={disabled ? "secondary" : "primary"} disabled={disabled} onClick={() => onBook(event)}>

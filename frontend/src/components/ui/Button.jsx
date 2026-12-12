@@ -2,13 +2,15 @@ import { Loader2 } from "lucide-react";
 
 const VARIANTS = {
   primary:
-    "bg-ink text-paper hover:bg-vermilion dark:bg-paper dark:text-ink dark:hover:bg-vermilion dark:hover:text-paper shadow-sm",
+    "border border-ink bg-ink text-bone hover:border-signal hover:bg-signal hover:text-ink dark:border-bone dark:bg-bone dark:text-ink dark:hover:border-signal dark:hover:bg-signal dark:hover:text-ink",
+  signal:
+    "border border-signal bg-signal text-ink hover:bg-ink hover:text-bone dark:hover:bg-bone dark:hover:text-ink",
   secondary:
-    "border border-ink/20 bg-surface text-ink hover:border-ink/50 dark:border-paper/20 dark:bg-ink-surface dark:text-paper dark:hover:border-paper/50",
+    "border border-ink/25 bg-bone text-ink hover:border-ink dark:border-bone/25 dark:bg-ink dark:text-bone dark:hover:border-bone",
   danger:
-    "border border-vermilion/50 bg-vermilion/10 text-vermilion hover:bg-vermilion hover:text-paper",
+    "border border-signal bg-bone text-signal hover:bg-signal hover:text-ink dark:bg-ink dark:hover:bg-signal dark:hover:text-ink",
   ghost:
-    "text-muted hover:bg-ink/5 hover:text-ink dark:hover:bg-paper/5 dark:hover:text-paper",
+    "text-muted hover:bg-ink/5 hover:text-ink dark:hover:bg-bone/10 dark:hover:text-bone",
 };
 
 const SIZES = {
@@ -31,7 +33,7 @@ export default function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center rounded-md font-semibold tracking-tight transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-45 dark:focus-visible:ring-offset-ink ${
+      className={`inline-flex items-center justify-center rounded font-semibold uppercase tracking-wide transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-bone disabled:cursor-not-allowed disabled:opacity-45 dark:focus-visible:ring-offset-ink ${
         VARIANTS[variant] || VARIANTS.primary
       } ${SIZES[size] || SIZES.md} ${className}`}
       {...props}

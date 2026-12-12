@@ -96,7 +96,7 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
     });
   }
 
-  const fallbackStyle = CATEGORY_BANNER_GRADIENTS[form.category] || "bg-ink text-paper";
+  const fallbackStyle = CATEGORY_BANNER_GRADIENTS[form.category] || "bg-ink text-bone";
 
   return (
     <Modal
@@ -110,7 +110,7 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
       {activeError && (
         <div
           role="alert"
-          className="mt-4 rounded border border-vermilion bg-vermilion/10 px-4 py-3 font-mono text-xs text-vermilion"
+          className="mt-4 rounded border border-signal bg-signal/10 px-4 py-3 font-mono text-xs text-signal"
         >
           {activeError}
         </div>
@@ -138,7 +138,7 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
               id="ev-category"
               value={form.category}
               onChange={(e) => updateField("category", e.target.value)}
-              className="mt-1 block w-full rounded border border-ink/25 bg-paper px-3 py-2 text-sm capitalize text-ink focus:border-ink focus:outline-none dark:border-paper/25 dark:bg-ink dark:text-paper"
+              className="mt-1 block w-full rounded border border-ink/25 bg-bone px-3 py-2 text-sm capitalize text-ink focus:border-signal focus:outline-none dark:border-bone/25 dark:bg-ink dark:text-bone"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -217,11 +217,14 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
           <span className="font-mono text-xs uppercase tracking-wider text-muted">
             Poster preview
           </span>
-          <div className="mt-1 aspect-[2/3] w-full overflow-hidden rounded border border-ink/25 bg-ink dark:border-paper/25">
+          <div className="mt-1 aspect-[2/3] w-full overflow-hidden rounded border border-ink/25 bg-ink dark:border-bone/25">
             {isHttpUrl && !previewError ? (
               <img
                 src={trimmedUrl}
                 alt={form.name || "Event poster preview"}
+                width={300}
+                height={450}
+                loading="lazy"
                 onError={() => setPreviewError(true)}
                 className="h-full w-full object-cover"
               />
@@ -237,7 +240,7 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
           </div>
         </div>
 
-        <div className="flex justify-end gap-2.5 border-t border-ink/15 pt-4 dark:border-paper/15 sm:col-span-3">
+        <div className="flex justify-end gap-2.5 border-t border-ink/15 pt-4 dark:border-bone/15 sm:col-span-3">
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
