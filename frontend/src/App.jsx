@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import Navbar from "./components/Navbar";
+import Header from "./components/Header";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ToastContainer from "./components/ToastContainer";
 import { AuthProvider } from "./context/AuthContext";
@@ -15,7 +15,7 @@ import RegisterPage from "./pages/RegisterPage";
 function AppShell() {
   return (
     <div className="min-h-screen bg-page text-ink">
-      <Navbar />
+      <Header />
       <main>
         <Routes>
             <Route path="/login" element={<LoginPage />} />

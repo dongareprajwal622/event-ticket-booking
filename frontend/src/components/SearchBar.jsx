@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 export default function SearchBar({ value, onDebouncedChange, onSubmitSearch }) {
   const [localValue, setLocalValue] = useState(value || "");
@@ -32,20 +32,24 @@ export default function SearchBar({ value, onDebouncedChange, onSubmitSearch }) 
 
   return (
     <form onSubmit={handleSubmit} role="search" className="relative w-full">
+      <Search
+        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+        aria-hidden="true"
+      />
       <input
         type="search"
         aria-label="Search events by name"
         value={localValue}
         onChange={(e) => setLocalValue(e.target.value)}
-        placeholder="Search tonight in Pune — gigs, matches, plays..."
-        className="w-full rounded-none border-0 border-b border-ink/30 bg-transparent py-1.5 pr-7 font-sans text-sm text-ink placeholder-muted transition-colors focus:border-signal focus:outline-none dark:border-bone/30 dark:text-bone dark:focus:border-signal sm:text-base"
+        placeholder="Search events, concerts, sports, plays"
+        className="h-10 w-full rounded-md border border-border bg-surface pl-9 pr-9 text-sm text-ink placeholder-muted transition-colors focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/20"
       />
       {localValue && (
         <button
           type="button"
           onClick={handleClear}
           aria-label="Clear search"
-          className="absolute right-0 top-1/2 -translate-y-1/2 rounded p-1 text-muted transition-colors hover:text-signal focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

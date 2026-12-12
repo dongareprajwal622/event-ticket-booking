@@ -8,7 +8,7 @@ const CATEGORY_ITEMS = [
   { value: "theatre", label: "Theatre" },
 ];
 
-export default function CategoryNav({
+export default function CategoryStrip({
   selectedCategory,
   showAllGrid,
   onSelectCategory,
@@ -26,22 +26,21 @@ export default function CategoryNav({
   }
 
   return (
-    <div className="border-t border-ink/15 dark:border-bone/15">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 overflow-x-auto px-4 sm:px-6">
-        <nav aria-label="Event categories" className="flex items-center gap-5 sm:gap-7">
+    <div className="border-b border-border bg-strip">
+      <div className="mx-auto flex h-[50px] max-w-site items-center justify-between gap-4 overflow-x-auto px-6">
+        <nav aria-label="Event categories" className="flex h-full items-center gap-6">
           {CATEGORY_ITEMS.map(({ value, label }) => {
-            const isActive =
-              onEventsPage && !showAllGrid && selectedCategory === value;
+            const isActive = onEventsPage && !showAllGrid && selectedCategory === value;
             return (
               <button
                 key={label}
                 type="button"
                 onClick={() => handleCategoryClick(value)}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative shrink-0 border-b-2 py-2.5 font-mono text-xs uppercase tracking-wider transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
+                className={`flex h-full shrink-0 items-center border-b-2 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
                   isActive
-                    ? "border-signal font-bold text-ink dark:text-bone"
-                    : "border-transparent text-muted hover:text-ink dark:hover:text-bone"
+                    ? "border-rose font-semibold text-ink"
+                    : "border-transparent font-medium text-muted hover:text-ink"
                 }`}
               >
                 {label}
@@ -50,14 +49,14 @@ export default function CategoryNav({
           })}
         </nav>
 
-        <nav aria-label="Account sections" className="hidden items-center gap-6 md:flex">
+        <nav aria-label="Account sections" className="hidden h-full items-center gap-5 md:flex">
           <NavLink
             to="/bookings"
             className={({ isActive }) =>
-              `relative shrink-0 border-b-2 py-2.5 font-mono text-xs uppercase tracking-wider transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
+              `flex h-full shrink-0 items-center border-b-2 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
                 isActive
-                  ? "border-signal font-bold text-ink dark:text-bone"
-                  : "border-transparent text-muted hover:text-ink dark:hover:text-bone"
+                  ? "border-rose font-semibold text-ink"
+                  : "border-transparent text-muted hover:text-ink"
               }`
             }
           >
@@ -67,10 +66,10 @@ export default function CategoryNav({
             <NavLink
               to="/admin"
               className={({ isActive }) =>
-                `relative shrink-0 border-b-2 py-2.5 font-mono text-xs uppercase tracking-wider transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
+                `flex h-full shrink-0 items-center border-b-2 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
                   isActive
-                    ? "border-signal font-bold text-ink dark:text-bone"
-                    : "border-transparent text-muted hover:text-ink dark:hover:text-bone"
+                    ? "border-rose font-semibold text-ink"
+                    : "border-transparent text-muted hover:text-ink"
                 }`
               }
             >
@@ -82,3 +81,4 @@ export default function CategoryNav({
     </div>
   );
 }
+
