@@ -46,3 +46,38 @@ def test_register_invalid_payload_returns_422_with_detail(client: TestClient) ->
     body = response.json()
     assert isinstance(body.get("detail"), str)
     assert len(body["detail"]) > 0
+
+
+def test_login_returns_access_token_and_user_info(client: TestClient) -> None:
+    client.post(
+        "/api/auth/register",
+        json={"name": "Bob", "email": "bob@example.com", "password": "Password123!"},
+    )
+
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "BOB@example.com", "password": "Password123!"},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["token_type"] == "bearer"
+    assert isinstance(data["access_token"], str)
+    assert data["user"]["email"] == "bob@example.com"
+    assert data["user"]["role"] == "user"
+    assert "password_hash" not in data["user"]
+
+
+def test_login_invalid_credentials_returns_401(client: TestClient) -> None:
+    client.post(
+        "/api/auth/register",
+        json={"name": "Bob", "email": "bob@example.com", "password": "Password123!"},
+    )
+
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "bob@example.com", "password": "WrongPassword!"},
+    )
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid email or password"}

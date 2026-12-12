@@ -2,8 +2,8 @@ from dataclasses import dataclass
 
 import pytest
 
-from app.core.exceptions import ConflictError
-from app.core.security import verify_password
+from app.core.exceptions import ConflictError, UnauthorizedError
+from app.core.security import decode_access_token, verify_password
 from app.services.auth_service import AuthService
 
 
@@ -61,3 +61,33 @@ def test_register_duplicate_email_raises_conflict() -> None:
 
     with pytest.raises(ConflictError, match="already registered"):
         service.register(name="Alice Two", email="ALICE@example.com", password="Password123!")
+
+
+def test_login_returns_token_and_user() -> None:
+    repo = FakeUserRepository()
+    service = AuthService(repo)
+    created = service.register(name="Alice", email="alice@example.com", password="Password123!")
+
+    token, user = service.login(email="ALICE@example.com", password="Password123!")
+
+    assert user.id == created.id
+    payload = decode_access_token(token)
+    assert payload["sub"] == str(created.id)
+    assert payload["role"] == "user"
+
+
+def test_login_wrong_password_raises_unauthorized() -> None:
+    repo = FakeUserRepository()
+    service = AuthService(repo)
+    service.register(name="Alice", email="alice@example.com", password="Password123!")
+
+    with pytest.raises(UnauthorizedError, match="Invalid email or password"):
+        service.login(email="alice@example.com", password="WrongPassword!")
+
+
+def test_login_unknown_email_raises_unauthorized() -> None:
+    repo = FakeUserRepository()
+    service = AuthService(repo)
+
+    with pytest.raises(UnauthorizedError, match="Invalid email or password"):
+        service.login(email="nobody@example.com", password="Password123!")
