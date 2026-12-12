@@ -5,9 +5,9 @@ import EventDetailModal from "../components/EventDetailModal";
 
 const futureEvent = {
   id: 7,
-  code: "PUNE-JAZZ",
+  code: "JAZZ-2026",
   name: "Monsoon Jazz Night",
-  venue: "Bal Gandharva Rangmandir",
+  venue: "City Hall",
   category: "concert",
   starts_at: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
   price: "35.00",

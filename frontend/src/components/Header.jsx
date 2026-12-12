@@ -100,11 +100,6 @@ export default function Header() {
 
           {/* Right controls */}
           <div className="hidden shrink-0 items-center gap-4 md:flex">
-            <span className="inline-flex items-center gap-1 text-sm font-medium text-ink">
-              Pune
-              <ChevronDown className="h-4 w-4 text-muted" aria-hidden="true" />
-            </span>
-
             {isAuthenticated ? (
               <div className="relative" ref={menuRef}>
                 <button
@@ -201,11 +196,6 @@ export default function Header() {
       {mobileOpen && (
         <div className="border-b border-border bg-surface px-6 py-4 md:hidden">
           <div className="flex flex-col gap-2">
-            <div className="mb-1 flex items-center gap-1 text-xs font-medium text-muted">
-              <span>City: Pune</span>
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-            </div>
-
             {isAuthenticated ? (
               <>
                 <div className="mb-2 flex items-center gap-3 rounded-md border border-border bg-page p-3">
