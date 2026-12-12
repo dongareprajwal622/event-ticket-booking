@@ -22,6 +22,7 @@ class EventService:
         starts_at: datetime,
         price: Decimal,
         seats_available: int,
+        image_url: str | None = None,
     ) -> Event:
         """Create an event, rejecting duplicate codes with 409 Conflict."""
         normalized_code = code.strip()
@@ -36,6 +37,7 @@ class EventService:
             starts_at=starts_at,
             price=price,
             seats_available=seats_available,
+            image_url=image_url,
         )
 
     def list_upcoming(self, *, now: datetime | None = None) -> list[Event]:
@@ -76,6 +78,7 @@ class EventService:
         starts_at: datetime,
         price: Decimal,
         seats_available: int,
+        image_url: str | None = None,
     ) -> Event:
         """Update an existing event, preserving own code and blocking duplicates."""
         event = self._event_repo.get_by_id(event_id)
@@ -96,6 +99,7 @@ class EventService:
             starts_at=starts_at,
             price=price,
             seats_available=seats_available,
+            image_url=image_url,
         )
 
     def delete_event(self, event_id: int) -> None:

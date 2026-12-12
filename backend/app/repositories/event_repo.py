@@ -31,6 +31,7 @@ class SQLAlchemyEventRepository:
         starts_at: datetime,
         price: Decimal,
         seats_available: int,
+        image_url: str | None = None,
     ) -> Event:
         event = Event(
             code=code.strip(),
@@ -40,6 +41,7 @@ class SQLAlchemyEventRepository:
             starts_at=starts_at,
             price=price,
             seats_available=seats_available,
+            image_url=image_url,
         )
         self._db.add(event)
         self._db.commit()
@@ -95,6 +97,7 @@ class SQLAlchemyEventRepository:
         starts_at: datetime,
         price: Decimal,
         seats_available: int,
+        image_url: str | None = None,
     ) -> Event:
         event.code = code.strip()
         event.name = name.strip()
@@ -103,6 +106,7 @@ class SQLAlchemyEventRepository:
         event.starts_at = starts_at
         event.price = price
         event.seats_available = seats_available
+        event.image_url = image_url
         self._db.commit()
         self._db.refresh(event)
         return event

@@ -34,6 +34,7 @@ class EventRepositoryProtocol(Protocol):
         starts_at: datetime,
         price: Decimal,
         seats_available: int,
+        image_url: str | None = None,
     ) -> Event: ...
 
     def list_upcoming(self, *, now: datetime) -> list[Event]: ...
@@ -61,6 +62,7 @@ class EventRepositoryProtocol(Protocol):
         starts_at: datetime,
         price: Decimal,
         seats_available: int,
+        image_url: str | None = None,
     ) -> Event: ...
 
     def has_confirmed_bookings(self, event_id: int) -> bool: ...

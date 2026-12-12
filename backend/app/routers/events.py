@@ -84,6 +84,7 @@ def create_event(
         starts_at=payload.starts_at,
         price=payload.price,
         seats_available=payload.seats_available,
+        image_url=payload.image_url,
     )
     return EventResponse.model_validate(event)
 
@@ -105,6 +106,7 @@ def update_event(
         starts_at=payload.starts_at,
         price=payload.price,
         seats_available=payload.seats_available,
+        image_url=payload.image_url,
     )
     return EventResponse.model_validate(event)
 
