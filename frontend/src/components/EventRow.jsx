@@ -1,6 +1,5 @@
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Reveal } from "../motion";
 import PosterCard from "./PosterCard";
 
 export default function EventRow({ title, events, onSelectEvent, onSeeAll }) {
@@ -20,11 +19,7 @@ export default function EventRow({ title, events, onSelectEvent, onSeeAll }) {
   return (
     <section className="space-y-4 border-t border-ink/15 pt-8 dark:border-bone/15">
       <div className="flex items-end justify-between gap-4">
-        <Reveal
-          text={title}
-          as="h2"
-          className="font-display text-3xl uppercase tracking-tight text-ink dark:text-bone sm:text-4xl"
-        />
+        <h2 className="text-2xl font-bold text-ink">{title}</h2>
         <div className="flex items-center gap-3">
           {onSeeAll && (
             <button

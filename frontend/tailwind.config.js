@@ -1,40 +1,35 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: "class",
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     colors: {
       transparent: "transparent",
       current: "currentColor",
-      ink: "#0E0E0E",
-      charcoal: "#1A1A1A",
-      bone: "#F2EFE9",
-      signal: "#FF5A1F",
-      muted: "#8C8A85",
-    },
-    borderRadius: {
-      none: "0px",
-      sm: "2px",
-      DEFAULT: "4px",
-      md: "6px",
-      lg: "8px",
-      full: "9999px",
-    },
-    boxShadow: {
-      none: "none",
+      white: "#FFFFFF",
+      black: "#000000",
+      page: "#F5F5F5",
+      surface: "#FFFFFF",
+      strip: "#F0F0F0",
+      ink: "#1F2937",
+      muted: "#6B7280",
+      border: "#E5E7EB",
+      rose: {
+        DEFAULT: "#F43F5E",
+        hover: "#E11D48",
+      },
+      cat: {
+        concert: "#4338CA",
+        conference: "#0F766E",
+        sports: "#1D4ED8",
+        theatre: "#9F1239",
+      },
     },
     extend: {
       fontFamily: {
-        display: ['"Anton"', "Impact", "sans-serif"],
-        body: ['"Inter"', "ui-sans-serif", "system-ui", "sans-serif"],
         sans: ['"Inter"', "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
-      fontSize: {
-        "poster-clamp": [
-          "clamp(4rem, 14vw, 13rem)",
-          { lineHeight: "0.86", letterSpacing: "-0.02em" },
-        ],
+      maxWidth: {
+        site: "1550px",
       },
     },
   },

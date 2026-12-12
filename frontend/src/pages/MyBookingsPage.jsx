@@ -4,7 +4,6 @@ import { bookingsApi } from "../api/client";
 import BookingList from "../components/BookingList";
 import { Button, Card, Modal, Skeleton } from "../components/ui";
 import { useToast } from "../hooks/useToast";
-import { Reveal } from "../motion";
 
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState([]);
@@ -60,11 +59,7 @@ export default function MyBookingsPage() {
         <span className="font-mono text-xs uppercase tracking-[0.2em] text-signal">
           Your stubs
         </span>
-        <Reveal
-          text="My Bookings"
-          as="h1"
-          className="mt-1 font-display text-5xl uppercase tracking-tight sm:text-6xl"
-        />
+        <h1 className="mt-1 text-3xl font-bold text-ink">My Bookings</h1>
         <p className="mt-2 text-sm text-muted">
           Keep your stub handy at the door. Confirmed upcoming passes can be cancelled before
           start time.

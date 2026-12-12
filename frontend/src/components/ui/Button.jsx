@@ -1,22 +1,16 @@
 import { Loader2 } from "lucide-react";
 
 const VARIANTS = {
-  primary:
-    "border border-signal bg-signal text-ink hover:border-ink hover:bg-ink hover:text-bone dark:hover:border-bone dark:hover:bg-bone dark:hover:text-ink",
-  signal:
-    "border border-signal bg-signal text-ink hover:border-ink hover:bg-ink hover:text-bone dark:hover:border-bone dark:hover:bg-bone dark:hover:text-ink",
-  secondary:
-    "border border-ink/25 bg-bone text-ink hover:border-ink dark:border-bone/25 dark:bg-ink dark:text-bone dark:hover:border-bone",
-  danger:
-    "border border-signal bg-bone text-signal hover:bg-signal hover:text-ink dark:bg-ink dark:hover:bg-signal dark:hover:text-ink",
-  ghost:
-    "text-muted hover:bg-ink/5 hover:text-ink dark:hover:bg-bone/10 dark:hover:text-bone",
+  primary: "border border-rose bg-rose text-white hover:bg-rose-hover hover:border-rose-hover",
+  secondary: "border border-border bg-surface text-ink hover:bg-page",
+  danger: "border border-rose/40 bg-surface text-rose-hover hover:bg-rose hover:text-white",
+  ghost: "text-muted hover:bg-strip hover:text-ink",
 };
 
 const SIZES = {
   sm: "px-3 py-1.5 text-xs gap-1.5",
-  md: "px-4 py-2.5 text-sm gap-2",
-  lg: "px-6 py-3 text-sm gap-2",
+  md: "px-4 py-2 text-sm gap-2",
+  lg: "px-5 py-2.5 text-sm gap-2",
 };
 
 export default function Button({
@@ -33,7 +27,7 @@ export default function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center rounded font-semibold uppercase tracking-wide transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-bone disabled:cursor-not-allowed disabled:opacity-45 dark:focus-visible:ring-offset-ink ${
+      className={`inline-flex items-center justify-center rounded-md font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50 ${
         VARIANTS[variant] || VARIANTS.primary
       } ${SIZES[size] || SIZES.md} ${className}`}
       {...props}

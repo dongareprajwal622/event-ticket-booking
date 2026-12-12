@@ -1,31 +1,15 @@
-import { createContext, useCallback, useEffect, useMemo, useState } from "react";
+import { createContext, useMemo } from "react";
 
 export const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
-  // Stored strictly in memory state (no localStorage). Dark ink (#0E0E0E) is default.
-  const [theme, setTheme] = useState("dark");
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-  }, [theme]);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  }, []);
-
   const value = useMemo(
     () => ({
-      theme,
-      isDark: theme === "dark",
-      toggleTheme,
+      theme: "light",
+      isDark: false,
+      toggleTheme: () => {},
     }),
-    [theme, toggleTheme]
+    []
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

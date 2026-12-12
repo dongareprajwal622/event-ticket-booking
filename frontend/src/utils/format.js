@@ -1,20 +1,27 @@
 export const CATEGORIES = ["concert", "conference", "sports", "theatre"];
 
-export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+export const CATEGORY_LABELS = {
+  concert: "Concerts",
+  conference: "Conferences",
+  sports: "Sports",
+  theatre: "Theatre",
+};
 
 export const CATEGORY_STYLES = {
-  concert: "bg-signal text-bone border border-signal",
-  conference: "bg-ink text-bone border border-ink dark:bg-bone dark:text-ink",
-  sports: "bg-signal text-bone border border-signal",
-  theatre: "bg-muted text-bone border border-muted",
+  concert: "bg-rose/10 text-rose-hover border border-rose/20",
+  conference: "bg-strip text-ink border border-border",
+  sports: "bg-rose/10 text-rose-hover border border-rose/20",
+  theatre: "bg-strip text-ink border border-border",
 };
 
-export const CATEGORY_BANNER_GRADIENTS = {
-  concert: "bg-ink text-bone",
-  conference: "bg-ink text-bone",
-  sports: "bg-ink text-bone",
-  theatre: "bg-ink text-bone",
+export const CATEGORY_FALLBACK_BG = {
+  concert: "bg-cat-concert text-white",
+  conference: "bg-cat-conference text-white",
+  sports: "bg-cat-sports text-white",
+  theatre: "bg-cat-theatre text-white",
 };
+
+export const CATEGORY_BANNER_GRADIENTS = CATEGORY_FALLBACK_BG;
 
 export function formatPrice(value) {
   const num = Number(value);
@@ -29,23 +36,6 @@ export function formatDateTime(isoString) {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(date);
-}
-
-export function formatTimeOnly(isoString) {
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(undefined, {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(date);
-}
-
-export function getWeekdayShort(isoString) {
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return "";
-  const map = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  return map[date.getDay()];
 }
 
 export function getDateParts(isoString) {

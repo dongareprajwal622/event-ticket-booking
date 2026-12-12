@@ -2,19 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SlidersHorizontal, X } from "lucide-react";
 import { eventsApi } from "../api/client";
-import AthleticHero from "../components/AthleticHero";
 import EventDetailModal from "../components/EventDetailModal";
 import EventRow from "../components/EventRow";
-import FindYourNight from "../components/FindYourNight";
-import Footer from "../components/Footer";
-import HowBookingWorks from "../components/HowBookingWorks";
-import NextEventCountdown from "../components/NextEventCountdown";
+import HeroCarousel from "../components/HeroCarousel";
 import PosterCard from "../components/PosterCard";
-import WeekTimetable from "../components/WeekTimetable";
 import { Button, Card, Input, Skeleton } from "../components/ui";
 import { useDiscovery } from "../context/DiscoveryContext";
 import { useToast } from "../hooks/useToast";
-import { Reveal, useMotionPrefs } from "../motion";
+import { useMotionPrefs } from "../motion";
 
 const EMPTY_DRAWER = {
   venue: "",
@@ -120,19 +115,8 @@ export default function EventsPage() {
 
   return (
     <div className="min-h-screen">
-      {/* Default Landing Sequence: Hero+Marquee -> Week -> Find Your Night -> Countdown -> How Booking Works -> Category Rows */}
       {!loading && !error && !isFilterMode && events.length > 0 && (
-        <>
-          <AthleticHero
-            events={events}
-            onBook={handleOpenDetail}
-            onOpenFilters={() => setDrawerOpen(true)}
-          />
-          <WeekTimetable events={events} onBook={handleOpenDetail} />
-          <FindYourNight events={events} onBook={handleOpenDetail} />
-          <NextEventCountdown events={events} onBook={handleOpenDetail} />
-          <HowBookingWorks />
-        </>
+        <HeroCarousel events={events} onBook={handleOpenDetail} />
       )}
 
       <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6">
@@ -197,11 +181,7 @@ export default function EventsPage() {
           </Card>
         ) : isFilterMode ? (
           <section className="space-y-6">
-            <Reveal
-              text={gridHeading}
-              as="h1"
-              className="font-display text-4xl uppercase tracking-tight sm:text-5xl"
-            />
+            <h1 className="text-2xl font-bold text-ink">{gridHeading}</h1>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
               {events.map((event) => (
                 <PosterCard key={event.id} event={event} onSelect={handleOpenDetail} />
@@ -227,8 +207,6 @@ export default function EventsPage() {
           </div>
         )}
       </div>
-
-      <Footer />
 
       {/* Right Slide-Over Filters Drawer */}
       <AnimatePresence>

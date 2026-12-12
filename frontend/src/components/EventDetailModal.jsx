@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarClock, MapPin, X } from "lucide-react";
-import { RollingNumber, useMotionPrefs } from "../motion";
+import { useMotionPrefs } from "../motion";
 import {
   CATEGORY_BANNER_GRADIENTS,
   formatDateTime,
@@ -186,10 +186,9 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
                     <span className="block font-mono text-[11px] uppercase tracking-wider text-muted">
                       {bookingDisabled ? "Ticket price" : "Total"}
                     </span>
-                    <RollingNumber
-                      value={bookingDisabled ? formatPrice(event.price) : formatPrice(total)}
-                      className="text-2xl font-bold text-signal"
-                    />
+                    <span className="text-2xl font-bold text-ink">
+                      {bookingDisabled ? formatPrice(event.price) : formatPrice(total)}
+                    </span>
                   </div>
 
                   <div className="flex items-center gap-2">
