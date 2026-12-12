@@ -29,6 +29,18 @@ class RegisterRequest(BaseModel):
         return normalized
 
 
+class LoginRequest(BaseModel):
+    """Payload for user login."""
+
+    email: str = Field(max_length=255)
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        return value.strip().lower()
+
+
 class UserResponse(BaseModel):
     """Public representation of a user account."""
 
@@ -38,3 +50,11 @@ class UserResponse(BaseModel):
     name: str
     email: str
     role: str
+
+
+class AuthResponse(BaseModel):
+    """JWT access token and authenticated user info."""
+
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse

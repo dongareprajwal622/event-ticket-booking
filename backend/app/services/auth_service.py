@@ -1,5 +1,5 @@
-from app.core.exceptions import ConflictError
-from app.core.security import hash_password
+from app.core.exceptions import ConflictError, UnauthorizedError
+from app.core.security import create_access_token, hash_password, verify_password
 from app.models.user import User, UserRole
 from app.repositories.interfaces import UserRepositoryProtocol
 
@@ -22,3 +22,13 @@ class AuthService:
             password_hash=hash_password(password),
             role=UserRole.USER.value,
         )
+
+    def login(self, *, email: str, password: str) -> tuple[str, User]:
+        """Authenticate a user and return a signed JWT access token and user record."""
+        normalized_email = email.strip().lower()
+        user = self._user_repo.get_by_email(normalized_email)
+        if user is None or not verify_password(password, user.password_hash):
+            raise UnauthorizedError("Invalid email or password")
+
+        token = create_access_token(subject=str(user.id), role=user.role)
+        return token, user
