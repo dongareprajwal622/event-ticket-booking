@@ -11,11 +11,29 @@
   h2,
   h3,
   h4 {
-    font-family: "Fraunces", Georgia, serif;
+    font-family: "Anton", Impact, sans-serif;
+    letter-spacing: -0.02em;
   }
 }
 
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 26s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {
