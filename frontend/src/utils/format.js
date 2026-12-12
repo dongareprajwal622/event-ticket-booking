@@ -1,18 +1,18 @@
+export const CATEGORIES = ["concert", "conference", "sports", "theatre"];
+
 export const CATEGORY_STYLES = {
-  concert: "bg-accent-pink/20 text-txt-dark ring-txt-dark/30",
-  conference: "bg-accent-indigo/20 text-txt-dark ring-txt-dark/30",
-  sports: "bg-tone-emerald/20 text-txt-dark ring-txt-dark/30",
-  theatre: "bg-tone-amber/20 text-txt-dark ring-txt-dark/30",
+  concert: "bg-vermilion/15 text-ink border border-vermilion/40 dark:text-paper",
+  conference: "bg-ink/10 text-ink border border-ink/25 dark:bg-paper/10 dark:text-paper dark:border-paper/25",
+  sports: "bg-vermilion/20 text-ink border border-vermilion/40 dark:text-paper",
+  theatre: "bg-muted/20 text-ink border border-muted/40 dark:text-paper",
 };
 
 export const CATEGORY_BANNER_GRADIENTS = {
-  concert: "bg-cat-concert",
-  conference: "bg-cat-conference",
-  sports: "bg-cat-sports",
-  theatre: "bg-cat-theatre",
+  concert: "bg-ink text-paper dark:bg-paper/10 dark:text-paper",
+  conference: "bg-ink/90 text-paper dark:bg-paper/15 dark:text-paper",
+  sports: "bg-vermilion text-paper",
+  theatre: "bg-muted text-paper dark:bg-muted/30 dark:text-paper",
 };
-
-export const CATEGORIES = ["concert", "conference", "sports", "theatre"];
 
 export function formatPrice(value) {
   const num = Number(value);

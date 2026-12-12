@@ -3,8 +3,8 @@ import { createContext, useCallback, useEffect, useMemo, useState } from "react"
 export const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
-  // Stored strictly in memory state (no localStorage) per design requirements.
-  const [theme, setTheme] = useState("dark");
+  // Stored strictly in memory state (no localStorage). Light paper is default; dark inverts to ink.
+  const [theme, setTheme] = useState("light");
 
   useEffect(() => {
     const root = document.documentElement;
@@ -30,4 +30,3 @@ export function ThemeProvider({ children }) {
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
-
