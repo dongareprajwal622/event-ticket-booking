@@ -1,6 +1,14 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { HorizontalScrollSection, Reveal, ScrollPinned } from "../motion";
+import {
+  HorizontalScrollSection,
+  Preloader,
+  Reveal,
+  RollingNumber,
+  ScrollPinned,
+  resetPreloaderSessionForTest,
+} from "../motion";
 
 function mockMatchMedia({ reduced = false, desktop = true } = {}) {
   window.matchMedia = vi.fn().mockImplementation((query) => ({
@@ -68,6 +76,32 @@ describe("Motion primitives reduced-motion & mobile fallback", () => {
       </HorizontalScrollSection>
     );
     expect(container.querySelector("[data-horizontal-mode='native']")).toBeInTheDocument();
+  });
+
+  it("Preloader is disabled under prefers-reduced-motion and skippable otherwise", async () => {
+    const user = userEvent.setup();
+    resetPreloaderSessionForTest();
+    mockMatchMedia({ reduced: true, desktop: true });
+    const { unmount } = render(<Preloader />);
+    expect(screen.queryByTestId("intro-preloader")).not.toBeInTheDocument();
+    unmount();
+
+    resetPreloaderSessionForTest();
+    mockMatchMedia({ reduced: false, desktop: true });
+    render(<Preloader />);
+    expect(screen.getByTestId("intro-preloader")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /skip intro/i }));
+    await waitFor(() => {
+      expect(screen.queryByTestId("intro-preloader")).not.toBeInTheDocument();
+    });
+  });
+
+  it("RollingNumber marks reduced motion cleanly while preserving final text", () => {
+    mockMatchMedia({ reduced: true, desktop: true });
+    const { container } = render(<RollingNumber value="$49.50" />);
+    expect(screen.getByText("$49.50")).toBeInTheDocument();
+    expect(container.querySelector("[data-reduced-motion='true']")).toBeInTheDocument();
   });
 });
 
