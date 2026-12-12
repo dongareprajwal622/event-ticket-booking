@@ -43,7 +43,7 @@ def _sample_events(now: datetime) -> list[dict]:
             "starts_at": now + timedelta(days=12, hours=20),
             "price": Decimal("65.00"),
             "seats_available": 95,
-            "image_url": "https://images.unsplash.com/photo-1502635385003-ee1e6a1a742d?auto=format&fit=crop&w=1200&q=80",
+            "image_url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80",
         },
         {
             "code": "CONF-AI-26",
@@ -53,7 +53,7 @@ def _sample_events(now: datetime) -> list[dict]:
             "starts_at": now + timedelta(days=5, hours=9),
             "price": Decimal("149.00"),
             "seats_available": 240,
-            "image_url": "https://images.unsplash.com/photo-1534685785745-60a2cea0ec34?auto=format&fit=crop&w=1200&q=80",
+            "image_url": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80",
         },
         {
             "code": "CONF-DEV-26",
@@ -63,7 +63,7 @@ def _sample_events(now: datetime) -> list[dict]:
             "starts_at": now + timedelta(days=15, hours=10),
             "price": Decimal("119.00"),
             "seats_available": 80,
-            "image_url": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80",
+            "image_url": "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
         },
         {
             "code": "SPT-HOOPS-26",
@@ -73,7 +73,7 @@ def _sample_events(now: datetime) -> list[dict]:
             "starts_at": now + timedelta(days=4, hours=20),
             "price": Decimal("89.00"),
             "seats_available": 12,
-            "image_url": "https://images.unsplash.com/photo-1548186746-17a15552b865?auto=format&fit=crop&w=1200&q=80",
+            "image_url": "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1200&q=80",
         },
         {
             "code": "SPT-DERBY-26",
@@ -83,7 +83,7 @@ def _sample_events(now: datetime) -> list[dict]:
             "starts_at": now + timedelta(days=9, hours=19),
             "price": Decimal("62.50"),
             "seats_available": 320,
-            "image_url": "https://images.unsplash.com/photo-1765924705648-9a0731ac5202?auto=format&fit=crop&w=1200&q=80",
+            "image_url": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1200&q=80",
         },
         {
             "code": "SPT-NIGHT-26",
@@ -93,7 +93,7 @@ def _sample_events(now: datetime) -> list[dict]:
             "starts_at": now + timedelta(days=18, hours=19),
             "price": Decimal("95.00"),
             "seats_available": 0,
-            "image_url": "https://images.unsplash.com/photo-1783464553874-4034f3db7c8d?auto=format&fit=crop&w=1200&q=80",
+            "image_url": "https://images.unsplash.com/photo-1519766304817-4f37bda74a26?auto=format&fit=crop&w=1200&q=80",
         },
         {
             "code": "THT-VELVET-26",
@@ -103,7 +103,7 @@ def _sample_events(now: datetime) -> list[dict]:
             "starts_at": now + timedelta(days=6, hours=19),
             "price": Decimal("58.00"),
             "seats_available": 64,
-            "image_url": "https://images.unsplash.com/photo-1773487997562-96a3efdc1b6e?auto=format&fit=crop&w=1200&q=80",
+            "image_url": "https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=1200&q=80",
         },
         {
             "code": "THT-NOIR-26",
@@ -113,18 +113,22 @@ def _sample_events(now: datetime) -> list[dict]:
             "starts_at": now + timedelta(days=14, hours=20),
             "price": Decimal("45.00"),
             "seats_available": 42,
-            "image_url": "https://images.unsplash.com/photo-1764763181427-e7ed6b8b38dc?auto=format&fit=crop&w=1200&q=80",
+            "image_url": "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=1200&q=80",
         },
     ]
 
 
 def seed_events(db: Session, *, now: datetime | None = None) -> int:
-    """Seed sample events idempotently (skipping any existing code). Returns count created."""
+    """Seed sample events idempotently and sync image_url on existing codes."""
     reference = (now or datetime.now(UTC)).replace(minute=0, second=0, microsecond=0)
     repo = SQLAlchemyEventRepository(db)
     created_count = 0
     for item in _sample_events(reference):
-        if repo.get_by_code(item["code"]) is not None:
+        existing = repo.get_by_code(item["code"])
+        if existing is not None:
+            if existing.image_url != item["image_url"]:
+                existing.image_url = item["image_url"]
+                db.commit()
             continue
         repo.create(**item)
         created_count += 1
