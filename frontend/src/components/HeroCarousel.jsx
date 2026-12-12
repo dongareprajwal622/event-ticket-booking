@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Calendar, ChevronLeft, ChevronRight, Mic2, Music, Theater, Trophy } from "lucide-react";
 import { useMotionPrefs } from "../motion";
-import { CATEGORY_FALLBACK_BG, formatDateTime } from "../utils/format";
+import { CATEGORY_FALLBACK_BG, formatDateTime, formatPrice } from "../utils/format";
 import { Button } from "./ui";
 
 const CATEGORY_ICONS = {
@@ -98,7 +98,7 @@ export default function HeroCarousel({ events, onBook }) {
       onMouseLeave={() => setPaused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="mx-auto mt-6 max-w-site px-6"
+      className="mx-auto mt-6 max-w-site px-6 lg:px-8"
     >
       <div className="relative flex items-stretch gap-4">
         {/* Left ~100px peeking slide on desktop */}
@@ -113,18 +113,27 @@ export default function HeroCarousel({ events, onBook }) {
         )}
 
         {/* Active centered banner */}
-        <div className="relative h-[240px] flex-1 overflow-hidden rounded-xl bg-neutral-900 sm:h-[310px] md:h-[370px]">
+        <div className="relative h-[260px] flex-1 overflow-hidden rounded-xl bg-neutral-900 sm:h-[320px] md:h-[370px]">
           <SlideVisual slide={current} isActive />
 
-          {/* Flat dark bottom overlay */}
-          <div className="absolute inset-x-0 bottom-0 bg-black/75 px-5 py-4 text-white sm:px-8 sm:py-5">
+          {/* Bottom gradient overlay (~60% of banner height) */}
+          <div
+            className="absolute inset-x-0 bottom-0 flex h-[60%] flex-col justify-end px-6 py-5 text-white sm:px-8 sm:py-6"
+            style={{
+              background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 100%)",
+            }}
+          >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div className="min-w-0">
+              <div className="min-w-0 space-y-1.5">
+                <span className="inline-block rounded bg-accent px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white">
+                  {current.category}
+                </span>
                 <h2 className="truncate text-lg font-bold text-white sm:text-2xl">
                   {current.name}
                 </h2>
-                <p className="mt-1 truncate text-xs text-white/80 sm:text-sm">
-                  {formatDateTime(current.starts_at)} • {current.venue}
+                <p className="truncate text-xs text-white/90 sm:text-sm">
+                  {formatDateTime(current.starts_at)} • {current.venue} • From{" "}
+                  <span className="font-semibold text-white">{formatPrice(current.price)}</span>
                 </p>
               </div>
               <div className="shrink-0">
@@ -153,20 +162,6 @@ export default function HeroCarousel({ events, onBook }) {
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
-
-              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 sm:bottom-5">
-                {slides.map((slide, idx) => (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    onClick={() => setActiveIndex(idx)}
-                    aria-label={`Go to slide ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                      idx === activeIndex ? "w-6 bg-accent" : "w-2 bg-white/60 hover:bg-white"
-                    }`}
-                  />
-                ))}
-              </div>
             </>
           )}
         </div>
@@ -182,6 +177,23 @@ export default function HeroCarousel({ events, onBook }) {
           </div>
         )}
       </div>
+
+      {/* Dots centered beneath the banner, away from overlay text */}
+      {slides.length > 1 && (
+        <div className="mt-3 flex items-center justify-center gap-2">
+          {slides.map((slide, idx) => (
+            <button
+              key={slide.id}
+              type="button"
+              onClick={() => setActiveIndex(idx)}
+              aria-label={`Go to slide ${idx + 1}`}
+              className={`h-2 rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                idx === activeIndex ? "w-6 bg-accent" : "w-2 bg-gray-400 hover:bg-gray-600"
+              }`}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
