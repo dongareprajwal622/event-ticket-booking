@@ -98,7 +98,7 @@ export default function AdminPage() {
   const upcomingCount = events.filter((ev) => !hasEventStarted(ev.starts_at)).length;
 
   return (
-    <div className="mx-auto max-w-site space-y-6 px-6 py-10">
+    <div className="mx-auto max-w-site space-y-6 px-6 py-10 lg:px-8">
       <div className="flex flex-col justify-between gap-4 border-b border-default pb-5 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-[28px] font-bold text-primary">Admin Console</h1>

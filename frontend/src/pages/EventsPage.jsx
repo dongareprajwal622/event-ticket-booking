@@ -116,7 +116,7 @@ export default function EventsPage() {
     <div className="min-h-screen pb-14">
       {/* Loading or Hero Carousel */}
       {loading ? (
-        <div className="mx-auto mt-6 max-w-site px-6">
+        <div className="mx-auto mt-6 max-w-site px-6 lg:px-8">
           <Skeleton className="h-[240px] w-full rounded-xl sm:h-[310px] md:h-[370px]" />
         </div>
       ) : (
@@ -125,7 +125,7 @@ export default function EventsPage() {
         events.length > 0 && <HeroCarousel events={events} onBook={handleOpenDetail} />
       )}
 
-      <div className="mx-auto max-w-site space-y-10 px-6 pt-8">
+      <div className="mx-auto max-w-site space-y-10 px-6 pt-8 lg:px-8">
         {/* Toolbar with Filters trigger & Clear filters */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

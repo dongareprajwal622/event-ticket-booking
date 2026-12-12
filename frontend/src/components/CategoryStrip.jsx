@@ -27,7 +27,7 @@ export default function CategoryStrip({
 
   return (
     <div className="border-b border-default bg-surface-strip">
-      <div className="mx-auto flex h-[50px] max-w-site items-center justify-between gap-4 overflow-x-auto px-6">
+      <div className="mx-auto flex h-[50px] max-w-site items-center justify-between gap-4 overflow-x-auto px-6 lg:px-8">
         <nav aria-label="Event categories" className="flex h-full items-center gap-6">
           {CATEGORY_ITEMS.map(({ value, label }) => {
             const isActive = onEventsPage && !showAllGrid && selectedCategory === value;
@@ -49,14 +49,12 @@ export default function CategoryStrip({
           })}
         </nav>
 
-        <nav aria-label="Account sections" className="hidden h-full items-center gap-5 md:flex">
+        <nav aria-label="Account sections" className="hidden h-full items-center gap-6 md:flex">
           <NavLink
             to="/bookings"
             className={({ isActive }) =>
-              `flex h-full shrink-0 items-center border-b-2 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                isActive
-                  ? "border-accent font-semibold text-primary"
-                  : "border-transparent text-muted hover:text-primary"
+              `flex h-full shrink-0 items-center border-b-2 text-sm font-medium text-primary transition-colors hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                isActive ? "border-accent" : "border-transparent"
               }`
             }
           >
@@ -66,10 +64,8 @@ export default function CategoryStrip({
             <NavLink
               to="/admin"
               className={({ isActive }) =>
-                `flex h-full shrink-0 items-center border-b-2 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  isActive
-                    ? "border-accent font-semibold text-primary"
-                    : "border-transparent text-muted hover:text-primary"
+                `flex h-full shrink-0 items-center border-b-2 text-sm font-medium text-primary transition-colors hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  isActive ? "border-accent" : "border-transparent"
                 }`
               }
             >

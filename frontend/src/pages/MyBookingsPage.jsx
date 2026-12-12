@@ -54,7 +54,7 @@ export default function MyBookingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+    <div className="mx-auto max-w-site space-y-6 px-6 py-10 lg:px-8">
       <div className="border-b border-default pb-5">
         <h1 className="text-[28px] font-bold text-primary">My Bookings</h1>
         <p className="mt-1 text-sm text-muted">

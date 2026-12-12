@@ -36,7 +36,7 @@ export default {
         sans: ['"Inter"', "ui-sans-serif", "system-ui", "sans-serif"],
       },
       maxWidth: {
-        site: "1550px",
+        site: "1400px",
       },
     },
   },

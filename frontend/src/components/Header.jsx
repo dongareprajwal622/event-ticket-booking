@@ -81,14 +81,30 @@ export default function Header() {
     <header className="sticky top-0 z-40 bg-surface">
       {/* Row 1: 80px header */}
       <div className="relative z-50 border-b border-default bg-surface">
-        <div className="mx-auto flex h-20 max-w-site items-center justify-between gap-6 px-6">
+        <div className="mx-auto flex h-20 max-w-site items-center justify-between gap-6 px-6 lg:px-8">
           <div className="flex flex-1 items-center gap-6">
             <Link
               to="/"
               onClick={resetDiscovery}
-              className="flex shrink-0 items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex shrink-0 items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <span className="inline-block h-3.5 w-3.5 rounded-sm bg-accent" aria-hidden="true" />
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 28 28"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0 text-accent"
+              >
+                <path
+                  d="M5 4h18a2 2 0 0 1 2 2v5a3 3 0 0 0 0 6v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5a3 3 0 0 0 0-6V6a2 2 0 0 1 2-2Z"
+                  fill="currentColor"
+                />
+                <path
+                  d="M9.5 9.5h9v2.2h-3.3V19h-2.4v-7.3H9.5V9.5Z"
+                  fill="#FFFFFF"
+                />
+              </svg>
               <span className="text-xl font-bold tracking-tight text-primary">TicketPulse</span>
             </Link>
 
@@ -192,7 +208,7 @@ export default function Header() {
 
         {/* Mobile Search */}
         {isAuthenticated && (
-          <div className="border-t border-default px-6 py-3 md:hidden">
+          <div className="border-t border-default px-6 py-3 md:hidden lg:px-8">
             <SearchBar
               value={searchQuery}
               onDebouncedChange={handleDebouncedSearch}
