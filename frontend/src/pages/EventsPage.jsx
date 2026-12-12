@@ -1,26 +1,42 @@
 import { useCallback, useEffect, useState } from "react";
-import { CalendarX2, Sparkles } from "lucide-react";
+import { Calendar, CalendarX2, ChevronDown, ChevronUp, MapPin, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { eventsApi } from "../api/client";
-import BookingDialog from "../components/BookingDialog";
-import EventCard from "../components/EventCard";
-import SearchFilterBar from "../components/SearchFilterBar";
-import { Button, Card, Skeleton } from "../components/ui";
+import EventDetailModal from "../components/EventDetailModal";
+import EventRow from "../components/EventRow";
+import HeroCarousel from "../components/HeroCarousel";
+import PosterCard from "../components/PosterCard";
+import { Button, Card, Input, Skeleton } from "../components/ui";
+import { useDiscovery } from "../context/DiscoveryContext";
 import { useToast } from "../hooks/useToast";
 
-const EMPTY_FILTERS = {
-  name: "",
+const EMPTY_DRAWER = {
   venue: "",
-  category: "",
   date_from: "",
   date_to: "",
   min_price: "",
   max_price: "",
 };
 
+const CATEGORY_LABELS = {
+  concert: "Concerts",
+  conference: "Conferences",
+  sports: "Sports",
+  theatre: "Theatre",
+};
+
 export default function EventsPage() {
+  const {
+    searchQuery,
+    selectedCategory,
+    setSelectedCategory,
+    showAllGrid,
+    setShowAllGrid,
+    resetDiscovery,
+  } = useDiscovery();
+
+  const [drawerFilters, setDrawerFilters] = useState(EMPTY_DRAWER);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [events, setEvents] = useState([]);
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
-  const [isSearching, setIsSearching] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -28,63 +44,41 @@ export default function EventsPage() {
   const [bookingError, setBookingError] = useState("");
   const { addToast } = useToast();
 
-  const loadUpcoming = useCallback(async () => {
+  const hasDrawerFilters = Object.values(drawerFilters).some((v) => String(v).trim() !== "");
+  const isFilterMode = Boolean(
+    searchQuery.trim() || selectedCategory || showAllGrid || hasDrawerFilters
+  );
+
+  const loadEvents = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const data = await eventsApi.listUpcoming();
+      const hasQuery = Boolean(searchQuery.trim() || selectedCategory || hasDrawerFilters);
+      const data = hasQuery
+        ? await eventsApi.search({
+            name: searchQuery.trim(),
+            category: selectedCategory,
+            ...drawerFilters,
+          })
+        : await eventsApi.listUpcoming();
       setEvents(data);
-      setIsSearching(false);
     } catch (err) {
-      setError(err.message || "Failed to load upcoming events.");
+      setError(err.message || "Failed to load events.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [searchQuery, selectedCategory, hasDrawerFilters, drawerFilters]);
 
   useEffect(() => {
-    loadUpcoming();
-  }, [loadUpcoming]);
+    loadEvents();
+  }, [loadEvents]);
 
-  const runSearch = useCallback(
-    async (activeFilters) => {
-      const hasFilter = Object.values(activeFilters).some((v) => String(v).trim() !== "");
-      if (!hasFilter) {
-        await loadUpcoming();
-        return;
-      }
-
-      setLoading(true);
-      setError("");
-      try {
-        const data = await eventsApi.search(activeFilters);
-        setEvents(data);
-        setIsSearching(true);
-      } catch (err) {
-        setError(err.message || "Failed to search events.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [loadUpcoming]
-  );
-
-  async function handleSearch() {
-    await runSearch(filters);
+  function handleClearAll() {
+    setDrawerFilters(EMPTY_DRAWER);
+    resetDiscovery();
   }
 
-  async function handleCategorySelect(categoryValue) {
-    const nextFilters = { ...filters, category: categoryValue };
-    setFilters(nextFilters);
-    await runSearch(nextFilters);
-  }
-
-  async function handleReset() {
-    setFilters(EMPTY_FILTERS);
-    await loadUpcoming();
-  }
-
-  function handleOpenBooking(event) {
+  function handleOpenDetail(event) {
     setBookingError("");
     setSelectedEvent(event);
   }
@@ -107,109 +101,211 @@ export default function EventsPage() {
     }
   }
 
+  function updateDrawerField(field, value) {
+    setDrawerFilters((prev) => ({ ...prev, [field]: value }));
+  }
+
+  const concerts = events.filter((e) => e.category === "concert");
+  const sports = events.filter((e) => e.category === "sports");
+  const conferences = events.filter((e) => e.category === "conference");
+  const theatre = events.filter((e) => e.category === "theatre");
+
+  const gridHeading = selectedCategory
+    ? CATEGORY_LABELS[selectedCategory] || "Events"
+    : searchQuery.trim()
+      ? `Results for "${searchQuery.trim()}"`
+      : "All Upcoming Events";
+
   return (
-    <div>
-      {/* Hero Banner */}
-      <section className="border-b border-canvas-border/70 bg-hero-mesh-light dark:border-ink-800/80 dark:bg-hero-mesh-dark">
-        <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6 sm:py-14">
-          <div className="max-w-3xl space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-pill border border-accent-indigo/30 bg-accent-indigo/10 px-3.5 py-1 text-xs font-semibold text-brand-700 dark:text-brand-100">
-              <Sparkles className="h-3.5 w-3.5 text-accent-pink" aria-hidden="true" />
-              Live concerts, conferences, sports &amp; theatre
-            </span>
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-txt-light dark:text-txt-dark sm:text-5xl">
-              Find your next{" "}
-              <span className="bg-brand-gradient bg-clip-text text-transparent">
-                unforgettable experience
+    <div className="pb-14">
+      {/* Hero Carousel in discovery mode */}
+      {!loading && !error && !isFilterMode && events.length > 0 && (
+        <HeroCarousel events={events} onBook={handleOpenDetail} />
+      )}
+
+      <div className="mx-auto max-w-7xl space-y-8 px-4 pt-6 sm:px-6">
+        {/* Collapsible Filters toolbar */}
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setFiltersOpen((o) => !o)}
+                aria-expanded={filtersOpen}
+              >
+                <SlidersHorizontal className="h-4 w-4 text-accent-indigo" aria-hidden="true" />
+                Filters
+                {filtersOpen ? (
+                  <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                )}
+              </Button>
+
+              {isFilterMode && (
+                <Button variant="ghost" size="sm" onClick={handleClearAll}>
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Clear filters
+                </Button>
+              )}
+            </div>
+
+            {isFilterMode && !loading && (
+              <span className="text-xs font-semibold text-txt-mutedLight dark:text-txt-mutedDark">
+                {events.length} event{events.length === 1 ? "" : "s"} found
               </span>
-            </h1>
-            <p className="text-sm text-txt-mutedLight dark:text-txt-mutedDark sm:text-base">
-              Browse upcoming live shows, filter by venue or budget, and lock in your seats
-              instantly.
-            </p>
+            )}
           </div>
 
-          <SearchFilterBar
-            filters={filters}
-            onChange={setFilters}
-            onSearch={handleSearch}
-            onReset={handleReset}
-            onCategorySelect={handleCategorySelect}
-            loading={loading}
-          />
-        </div>
-      </section>
-
-      {/* Main grid */}
-      <section className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold tracking-tight text-txt-light dark:text-txt-dark sm:text-2xl">
-            {isSearching ? "Matching Events" : "Upcoming Events"}
-          </h2>
-          {!loading && (
-            <span className="text-xs font-semibold text-txt-mutedLight dark:text-txt-mutedDark">
-              {events.length} event{events.length === 1 ? "" : "s"}
-            </span>
+          {filtersOpen && (
+            <Card className="animate-fade-in-up p-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <Input
+                  id="drawer-venue"
+                  label="Venue"
+                  icon={MapPin}
+                  type="text"
+                  value={drawerFilters.venue}
+                  onChange={(e) => updateDrawerField("venue", e.target.value)}
+                  placeholder="Any venue"
+                />
+                <Input
+                  id="drawer-date-from"
+                  label="From date"
+                  icon={Calendar}
+                  type="date"
+                  value={drawerFilters.date_from}
+                  onChange={(e) => updateDrawerField("date_from", e.target.value)}
+                />
+                <Input
+                  id="drawer-date-to"
+                  label="To date"
+                  icon={Calendar}
+                  type="date"
+                  value={drawerFilters.date_to}
+                  onChange={(e) => updateDrawerField("date_to", e.target.value)}
+                />
+                <Input
+                  id="drawer-min-price"
+                  label="Min price ($)"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={drawerFilters.min_price}
+                  onChange={(e) => updateDrawerField("min_price", e.target.value)}
+                  placeholder="0"
+                />
+                <Input
+                  id="drawer-max-price"
+                  label="Max price ($)"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={drawerFilters.max_price}
+                  onChange={(e) => updateDrawerField("max_price", e.target.value)}
+                  placeholder="500"
+                />
+              </div>
+            </Card>
           )}
         </div>
 
+        {/* Error state */}
         {error && (
           <div
             role="alert"
             className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-tone-rose/30 bg-tone-rose/10 p-4 text-sm text-tone-rose"
           >
             <span>{error}</span>
-            <Button size="sm" variant="danger" onClick={loadUpcoming}>
+            <Button size="sm" variant="danger" onClick={loadEvents}>
               Retry
             </Button>
           </div>
         )}
 
+        {/* Loading skeleton posters */}
         {loading ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3, 4, 5, 6].map((n) => (
-              <Card key={n} className="overflow-hidden p-5">
-                <Skeleton className="h-28 w-full" />
-                <Skeleton className="mt-4 h-6 w-3/4" />
-                <Skeleton className="mt-2 h-4 w-1/2" />
-                <Skeleton className="mt-6 h-10 w-full" />
-              </Card>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <Skeleton key={n} className="aspect-[2/3] w-full" />
             ))}
           </div>
         ) : events.length === 0 ? (
+          /* Friendly empty state */
           <Card className="flex flex-col items-center justify-center p-12 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-brand-gradient text-txt-dark shadow-glow">
               <CalendarX2 className="h-8 w-8" aria-hidden="true" />
             </div>
-            <h3 className="mt-4 font-display text-lg font-bold text-txt-light dark:text-txt-dark">
+            <h2 className="mt-4 font-display text-lg font-bold text-txt-light dark:text-txt-dark">
               No events found
-            </h3>
+            </h2>
             <p className="mt-1 max-w-sm text-sm text-txt-mutedLight dark:text-txt-mutedDark">
-              {isSearching
-                ? "No events matched those filters. Try clearing your filters to explore everything upcoming."
+              {isFilterMode
+                ? "Try adjusting your search or clearing the active filters."
                 : "No upcoming events are scheduled right now. Check back soon!"}
             </p>
-            {isSearching && (
-              <Button variant="secondary" onClick={handleReset} className="mt-5">
+            {isFilterMode && (
+              <Button variant="secondary" onClick={handleClearAll} className="mt-5">
                 Clear filters
               </Button>
             )}
           </Card>
+        ) : isFilterMode ? (
+          /* Filtered results responsive poster grid */
+          <section className="space-y-4">
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-txt-light dark:text-txt-dark">
+              {gridHeading}
+            </h1>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {events.map((event, idx) => (
+                <PosterCard
+                  key={event.id}
+                  event={event}
+                  onSelect={handleOpenDetail}
+                  style={{ animationDelay: `${Math.min(idx, 9) * 45}ms` }}
+                />
+              ))}
+            </div>
+          </section>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {events.map((event, idx) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                onBook={handleOpenBooking}
-                style={{ animationDelay: `${Math.min(idx, 8) * 55}ms` }}
-              />
-            ))}
+          /* Horizontal poster-first discovery rows */
+          <div className="space-y-10">
+            <EventRow
+              title="Recommended Events"
+              events={events}
+              onSelectEvent={handleOpenDetail}
+              onSeeAll={() => setShowAllGrid(true)}
+            />
+            <EventRow
+              title="Concerts"
+              events={concerts}
+              onSelectEvent={handleOpenDetail}
+              onSeeAll={() => setSelectedCategory("concert")}
+            />
+            <EventRow
+              title="Sports"
+              events={sports}
+              onSelectEvent={handleOpenDetail}
+              onSeeAll={() => setSelectedCategory("sports")}
+            />
+            <EventRow
+              title="Conferences"
+              events={conferences}
+              onSelectEvent={handleOpenDetail}
+              onSeeAll={() => setSelectedCategory("conference")}
+            />
+            <EventRow
+              title="Theatre"
+              events={theatre}
+              onSelectEvent={handleOpenDetail}
+              onSeeAll={() => setSelectedCategory("theatre")}
+            />
           </div>
         )}
-      </section>
+      </div>
 
-      <BookingDialog
+      <EventDetailModal
         event={selectedEvent}
         loading={bookingLoading}
         error={bookingError}
