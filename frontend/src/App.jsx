@@ -3,6 +3,7 @@ import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ToastContainer from "./components/ToastContainer";
 import { AuthProvider } from "./context/AuthContext";
+import { DiscoveryProvider } from "./context/DiscoveryContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
 import AdminPage from "./pages/AdminPage";
@@ -17,7 +18,8 @@ export default function App() {
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
-            <div className="min-h-screen bg-canvas-light text-txt-light transition-colors duration-200 dark:bg-ink-950 dark:text-txt-dark">
+            <DiscoveryProvider>
+              <div className="min-h-screen bg-canvas-light text-txt-light transition-colors duration-200 dark:bg-ink-950 dark:text-txt-dark">
             <Navbar />
             <main>
               <Routes>
@@ -50,10 +52,11 @@ export default function App() {
                 <Route path="*" element={<Navigate to="/events" replace />} />
               </Routes>
             </main>
-            <ToastContainer />
-          </div>
-        </AuthProvider>
-      </ToastProvider>
+              <ToastContainer />
+            </div>
+            </DiscoveryProvider>
+          </AuthProvider>
+        </ToastProvider>
       </ThemeProvider>
     </BrowserRouter>
   );

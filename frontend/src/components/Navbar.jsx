@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   ChevronDown,
   LogOut,
+  MapPin,
   Menu,
   Moon,
   ShieldCheck,
@@ -10,8 +11,11 @@ import {
   Ticket,
   X,
 } from "lucide-react";
+import { useDiscovery } from "../context/DiscoveryContext";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../hooks/useTheme";
+import CategoryNav from "./CategoryNav";
+import SearchBar from "./SearchBar";
 import { Badge, Button } from "./ui";
 
 function getInitials(name) {
@@ -24,7 +28,17 @@ function getInitials(name) {
 export default function Navbar() {
   const { isAuthenticated, isAdmin, user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
+  const {
+    searchQuery,
+    setSearchQuery,
+    selectedCategory,
+    setSelectedCategory,
+    showAllGrid,
+    setShowAllGrid,
+    resetDiscovery,
+  } = useDiscovery();
   const navigate = useNavigate();
+  const location = useLocation();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuRef = useRef(null);
@@ -46,19 +60,33 @@ export default function Navbar() {
     navigate("/login");
   }
 
-  const navLinkClass = ({ isActive }) =>
-    `inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-indigo ${
+  function handleDebouncedSearch(query) {
+    setSearchQuery(query);
+    if (query.trim() && location.pathname !== "/events" && isAuthenticated) {
+      navigate("/events");
+    }
+  }
+
+  function handleCategorySelect(category) {
+    setShowAllGrid(false);
+    setSelectedCategory(category);
+  }
+
+  const mobileLinkClass = ({ isActive }) =>
+    `inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${
       isActive
         ? "bg-brand-gradient text-txt-dark shadow-glow"
-        : "text-txt-mutedLight hover:bg-canvas-border/40 hover:text-txt-light dark:text-txt-mutedDark dark:hover:bg-ink-800 dark:hover:text-txt-dark"
+        : "text-txt-mutedLight hover:bg-canvas-light hover:text-txt-light dark:text-txt-mutedDark dark:hover:bg-ink-800 dark:hover:text-txt-dark"
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-canvas-border/80 bg-canvas-card/80 backdrop-blur-xl dark:border-ink-800/80 dark:bg-ink-950/80">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-canvas-border/80 bg-canvas-card/85 backdrop-blur-xl dark:border-ink-800/80 dark:bg-ink-950/85">
+      {/* Row 1 */}
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link
           to="/"
-          className="flex items-center gap-2.5 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-indigo"
+          onClick={resetDiscovery}
+          className="flex shrink-0 items-center gap-2.5 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-indigo"
         >
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-brand-gradient text-txt-dark shadow-glow">
             <Ticket className="h-5 w-5" aria-hidden="true" />
@@ -68,42 +96,31 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop navigation */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-2 md:flex">
-          {isAuthenticated ? (
-            <>
-              <NavLink to="/events" className={navLinkClass}>
-                Events
-              </NavLink>
-              <NavLink to="/bookings" className={navLinkClass}>
-                My Bookings
-              </NavLink>
-              {isAdmin && (
-                <NavLink to="/admin" className={navLinkClass}>
-                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  Admin
-                </NavLink>
-              )}
-            </>
-          ) : (
-            <>
-              <NavLink to="/login" className={navLinkClass}>
-                Sign in
-              </NavLink>
-              <NavLink
-                to="/register"
-                className="rounded-pill bg-brand-gradient px-4 py-2 text-sm font-semibold text-txt-dark shadow-glow transition hover:bg-brand-gradient-hover"
-              >
-                Register
-              </NavLink>
-            </>
-          )}
+        {/* Wide SearchBar (authenticated desktop/tablet) */}
+        {isAuthenticated && (
+          <div className="hidden max-w-xl flex-1 md:block">
+            <SearchBar
+              value={searchQuery}
+              onDebouncedChange={handleDebouncedSearch}
+              onSubmitSearch={() => {
+                if (location.pathname !== "/events") navigate("/events");
+              }}
+            />
+          </div>
+        )}
+
+        {/* Right controls */}
+        <div className="hidden items-center gap-2.5 md:flex">
+          <span className="inline-flex items-center gap-1.5 rounded-pill border border-canvas-border bg-canvas-light/80 px-3 py-1.5 text-xs font-medium text-txt-mutedLight dark:border-ink-800 dark:bg-ink-900 dark:text-txt-mutedDark">
+            <MapPin className="h-3.5 w-3.5 text-accent-pink" aria-hidden="true" />
+            All Cities
+          </span>
 
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            className="ml-1 inline-flex h-9 w-9 items-center justify-center rounded-pill border border-canvas-border bg-canvas-light text-txt-light transition hover:border-accent-indigo/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-indigo dark:border-ink-700 dark:bg-ink-900 dark:text-txt-dark"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-pill border border-canvas-border bg-canvas-light text-txt-light transition hover:border-accent-indigo/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-indigo dark:border-ink-700 dark:bg-ink-900 dark:text-txt-dark"
           >
             {isDark ? (
               <Sun className="h-4 w-4 text-tone-amber" aria-hidden="true" />
@@ -112,8 +129,8 @@ export default function Navbar() {
             )}
           </button>
 
-          {isAuthenticated && (
-            <div className="relative ml-1" ref={menuRef}>
+          {isAuthenticated ? (
+            <div className="relative" ref={menuRef}>
               <button
                 type="button"
                 onClick={() => setDropdownOpen((o) => !o)}
@@ -161,10 +178,25 @@ export default function Navbar() {
                 </div>
               )}
             </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <NavLink
+                to="/login"
+                className="rounded-pill px-4 py-2 text-sm font-semibold text-txt-mutedLight transition hover:text-txt-light dark:text-txt-mutedDark dark:hover:text-txt-dark"
+              >
+                Sign in
+              </NavLink>
+              <NavLink
+                to="/register"
+                className="rounded-pill bg-brand-gradient px-4 py-2 text-sm font-semibold text-txt-dark shadow-glow transition hover:bg-brand-gradient-hover"
+              >
+                Register
+              </NavLink>
+            </div>
           )}
-        </nav>
+        </div>
 
-        {/* Mobile controls */}
+        {/* Mobile icons */}
         <div className="flex items-center gap-2 md:hidden">
           <button
             type="button"
@@ -194,10 +226,37 @@ export default function Navbar() {
         </div>
       </div>
 
+      {/* Mobile SearchBar */}
+      {isAuthenticated && (
+        <div className="border-t border-canvas-border/50 px-4 py-2.5 dark:border-ink-800/60 md:hidden">
+          <SearchBar
+            value={searchQuery}
+            onDebouncedChange={handleDebouncedSearch}
+            onSubmitSearch={() => {
+              if (location.pathname !== "/events") navigate("/events");
+            }}
+          />
+        </div>
+      )}
+
+      {/* Row 2: Category strip + My Bookings / Admin links */}
+      {isAuthenticated && (
+        <CategoryNav
+          selectedCategory={selectedCategory}
+          showAllGrid={showAllGrid}
+          onSelectCategory={handleCategorySelect}
+          isAdmin={isAdmin}
+        />
+      )}
+
       {/* Mobile menu drawer */}
       {mobileOpen && (
         <div className="border-t border-canvas-border bg-canvas-card px-4 py-4 dark:border-ink-800 dark:bg-ink-950 md:hidden">
           <div className="flex flex-col gap-2">
+            <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-txt-mutedLight dark:text-txt-mutedDark">
+              <MapPin className="h-3.5 w-3.5 text-accent-pink" aria-hidden="true" />
+              All Cities
+            </div>
             {isAuthenticated ? (
               <>
                 <div className="mb-2 flex items-center gap-3 rounded-2xl border border-canvas-border bg-canvas-light p-3 dark:border-ink-800 dark:bg-ink-900">
@@ -216,14 +275,14 @@ export default function Navbar() {
                 <NavLink
                   to="/events"
                   onClick={() => setMobileOpen(false)}
-                  className={navLinkClass}
+                  className={mobileLinkClass}
                 >
                   Events
                 </NavLink>
                 <NavLink
                   to="/bookings"
                   onClick={() => setMobileOpen(false)}
-                  className={navLinkClass}
+                  className={mobileLinkClass}
                 >
                   My Bookings
                 </NavLink>
@@ -231,7 +290,7 @@ export default function Navbar() {
                   <NavLink
                     to="/admin"
                     onClick={() => setMobileOpen(false)}
-                    className={navLinkClass}
+                    className={mobileLinkClass}
                   >
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     Admin
@@ -247,14 +306,14 @@ export default function Navbar() {
                 <NavLink
                   to="/login"
                   onClick={() => setMobileOpen(false)}
-                  className={navLinkClass}
+                  className={mobileLinkClass}
                 >
                   Sign in
                 </NavLink>
                 <NavLink
                   to="/register"
                   onClick={() => setMobileOpen(false)}
-                  className={navLinkClass}
+                  className={mobileLinkClass}
                 >
                   Register
                 </NavLink>
