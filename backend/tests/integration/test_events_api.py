@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -275,4 +276,56 @@ def test_non_admin_cannot_delete_event(client: TestClient, db_session: Session) 
     event = create_event(db_session, code="DEL-403")
     response = client.delete(f"/api/events/{event.id}", headers=auth_headers_for(user))
     assert response.status_code == 403
+
+
+def test_admin_can_add_seats(client: TestClient, db_session: Session) -> None:
+    admin = create_admin(db_session)
+    event = create_event(db_session, code="ADD-SEAT", seats_available=20)
+
+    response = client.post(
+        f"/api/events/{event.id}/add-seats",
+        json={"seats": 15},
+        headers=auth_headers_for(admin),
+    )
+
+    assert response.status_code == 200
+    assert response.json()["seats_available"] == 35
+
+
+@pytest.mark.parametrize("bad_seats", [0, -5, 1.5, 5.0, "5", True, False, None])
+def test_add_seats_rejects_invalid_values(
+    client: TestClient, db_session: Session, bad_seats: object
+) -> None:
+    admin = create_admin(db_session)
+    event = create_event(db_session, code="BAD-SEAT", seats_available=20)
+
+    response = client.post(
+        f"/api/events/{event.id}/add-seats",
+        json={"seats": bad_seats},
+        headers=auth_headers_for(admin),
+    )
+
+    assert response.status_code == 422
+    assert "detail" in response.json()
+
+
+def test_non_admin_cannot_add_seats(client: TestClient, db_session: Session) -> None:
+    user = create_user(db_session)
+    event = create_event(db_session, code="SEAT-403")
+    response = client.post(
+        f"/api/events/{event.id}/add-seats",
+        json={"seats": 5},
+        headers=auth_headers_for(user),
+    )
+    assert response.status_code == 403
+
+
+def test_add_seats_missing_event_returns_404(client: TestClient, db_session: Session) -> None:
+    admin = create_admin(db_session)
+    response = client.post(
+        "/api/events/9999/add-seats",
+        json={"seats": 5},
+        headers=auth_headers_for(admin),
+    )
+    assert response.status_code == 404
 

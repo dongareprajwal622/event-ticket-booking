@@ -119,6 +119,13 @@ class FakeEventRepository:
     def delete(self, event: FakeEvent) -> None:
         self._events = [e for e in self._events if e.id != event.id]
 
+    def add_seats(self, event_id: int, seats: int) -> FakeEvent | None:
+        event = self.get_by_id(event_id)
+        if event is None:
+            return None
+        event.seats_available += seats
+        return event
+
 
 def test_create_event_succeeds() -> None:
     repo = FakeEventRepository()
@@ -358,4 +365,29 @@ def test_delete_missing_event_raises_not_found() -> None:
 
     with pytest.raises(NotFoundError):
         service.delete_event(999)
+
+
+def test_add_seats_increments_seats_available() -> None:
+    repo = FakeEventRepository()
+    service = EventService(repo)
+    created = service.create_event(
+        code="SEAT-1",
+        name="Seat Show",
+        venue="V",
+        category="concert",
+        starts_at=datetime.now(UTC) + timedelta(days=2),
+        price=Decimal("10.00"),
+        seats_available=10,
+    )
+
+    updated = service.add_seats(created.id, 15)
+    assert updated.seats_available == 25
+
+
+def test_add_seats_missing_event_raises_not_found() -> None:
+    repo = FakeEventRepository()
+    service = EventService(repo)
+
+    with pytest.raises(NotFoundError):
+        service.add_seats(999, 5)
 
