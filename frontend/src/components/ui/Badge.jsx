@@ -1,23 +1,23 @@
 const TONES = {
-  indigo: "bg-accent-indigo/15 text-brand-700 ring-accent-indigo/30 dark:text-brand-100",
-  violet: "bg-accent-violet/15 text-brand-700 ring-accent-violet/30 dark:text-brand-100",
-  pink: "bg-accent-pink/15 text-accent-pink ring-accent-pink/30",
-  emerald: "bg-tone-emerald/15 text-tone-emerald ring-tone-emerald/30",
-  amber: "bg-tone-amber/15 text-tone-amber ring-tone-amber/30",
-  rose: "bg-tone-rose/15 text-tone-rose ring-tone-rose/30",
-  neutral:
-    "bg-canvas-light text-txt-mutedLight ring-canvas-border dark:bg-ink-800 dark:text-txt-mutedDark dark:ring-ink-700",
+  vermilion: "border-vermilion text-vermilion bg-vermilion/10",
+  ink: "border-ink/35 text-ink bg-ink/5 dark:border-paper/35 dark:text-paper dark:bg-paper/10",
+  muted: "border-muted/50 text-muted bg-transparent",
+  emerald: "border-ink/40 text-ink bg-ink/5 dark:border-paper/40 dark:text-paper dark:bg-paper/10",
+  amber: "border-vermilion/60 text-vermilion bg-vermilion/10",
+  rose: "border-vermilion text-vermilion bg-vermilion/10",
+  indigo: "border-ink/35 text-ink bg-ink/5 dark:border-paper/35 dark:text-paper dark:bg-paper/10",
+  pink: "border-vermilion text-vermilion bg-vermilion/10",
+  neutral: "border-muted/50 text-muted bg-transparent",
 };
 
-export default function Badge({ tone = "neutral", className = "", children }) {
+export default function Badge({ tone = "ink", className = "", children }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${
-        TONES[tone] || TONES.neutral
+      className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider ${
+        TONES[tone] || TONES.ink
       } ${className}`}
     >
       {children}
     </span>
   );
 }
-

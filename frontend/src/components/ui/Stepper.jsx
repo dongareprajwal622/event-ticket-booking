@@ -1,4 +1,4 @@
-import { Minus, Plus } from "lucide-react";
+import { RollingDigit } from "../../motion";
 
 export default function Stepper({ id, label, value, min = 1, max, onChange }) {
   const numeric = Number(value);
@@ -14,12 +14,17 @@ export default function Stepper({ id, label, value, min = 1, max, onChange }) {
   return (
     <div>
       {label && (
-        <label
-          htmlFor={id}
-          className="block text-sm font-medium text-txt-light dark:text-txt-dark"
-        >
-          {label}
-        </label>
+        <div className="flex items-center justify-between">
+          <label
+            htmlFor={id}
+            className="block font-mono text-xs uppercase tracking-wider text-muted"
+          >
+            {label}
+          </label>
+          <span className="font-mono text-xs text-vermilion" aria-hidden="true">
+            ×<RollingDigit value={value || 0} className="ml-0.5 font-bold" />
+          </span>
+        </div>
       )}
       <div className="mt-2 flex items-center gap-2">
         <button
@@ -27,9 +32,9 @@ export default function Stepper({ id, label, value, min = 1, max, onChange }) {
           onClick={() => step(-1)}
           disabled={!canDecrement}
           aria-label="Decrease quantity"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-canvas-border bg-canvas-light text-txt-light transition hover:bg-canvas-border/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-indigo disabled:cursor-not-allowed disabled:opacity-40 dark:border-ink-700 dark:bg-ink-800 dark:text-txt-dark dark:hover:bg-ink-700"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded border border-ink/30 bg-paper font-mono text-lg font-bold text-ink transition hover:border-ink hover:bg-ink hover:text-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion disabled:cursor-not-allowed disabled:opacity-35 dark:border-paper/30 dark:bg-ink dark:text-paper dark:hover:border-paper dark:hover:bg-paper dark:hover:text-ink"
         >
-          <Minus className="h-4 w-4" aria-hidden="true" />
+          −
         </button>
 
         <input
@@ -40,7 +45,7 @@ export default function Stepper({ id, label, value, min = 1, max, onChange }) {
           step={1}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-11 w-full rounded-2xl border border-canvas-border bg-canvas-card px-3 text-center font-display text-base font-bold text-txt-light focus:border-accent-indigo focus:outline-none focus:ring-2 focus:ring-accent-indigo/25 dark:border-ink-700 dark:bg-ink-800/80 dark:text-txt-dark dark:focus:border-accent-violet"
+          className="h-11 w-full rounded border border-ink/30 bg-paper px-3 text-center font-mono text-base font-bold text-ink focus:border-vermilion focus:outline-none dark:border-paper/30 dark:bg-ink dark:text-paper"
         />
 
         <button
@@ -48,12 +53,11 @@ export default function Stepper({ id, label, value, min = 1, max, onChange }) {
           onClick={() => step(1)}
           disabled={!canIncrement}
           aria-label="Increase quantity"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-canvas-border bg-canvas-light text-txt-light transition hover:bg-canvas-border/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-indigo disabled:cursor-not-allowed disabled:opacity-40 dark:border-ink-700 dark:bg-ink-800 dark:text-txt-dark dark:hover:bg-ink-700"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded border border-ink/30 bg-paper font-mono text-lg font-bold text-ink transition hover:border-ink hover:bg-ink hover:text-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion disabled:cursor-not-allowed disabled:opacity-35 dark:border-paper/30 dark:bg-ink dark:text-paper dark:hover:border-paper dark:hover:bg-paper dark:hover:text-ink"
         >
-          <Plus className="h-4 w-4" aria-hidden="true" />
+          +
         </button>
       </div>
     </div>
   );
 }
-

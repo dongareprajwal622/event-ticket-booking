@@ -2,19 +2,19 @@ import { Loader2 } from "lucide-react";
 
 const VARIANTS = {
   primary:
-    "bg-brand-gradient text-txt-dark shadow-glow hover:bg-brand-gradient-hover hover:shadow-glow-lg active:scale-[0.99]",
+    "border border-ink bg-ink text-paper hover:border-vermilion hover:bg-vermilion hover:text-paper dark:border-paper dark:bg-paper dark:text-ink dark:hover:border-vermilion dark:hover:bg-vermilion dark:hover:text-paper",
   secondary:
-    "border border-canvas-border bg-canvas-card text-txt-light hover:bg-canvas-light dark:border-ink-700 dark:bg-ink-800/80 dark:text-txt-dark dark:hover:bg-ink-700",
+    "border border-ink/35 bg-paper text-ink hover:border-ink dark:border-paper/35 dark:bg-ink dark:text-paper dark:hover:border-paper",
   danger:
-    "border border-tone-rose/30 bg-tone-rose/10 text-tone-rose hover:bg-tone-rose/20",
+    "border border-vermilion bg-transparent text-vermilion hover:bg-vermilion hover:text-paper",
   ghost:
-    "text-txt-mutedLight hover:bg-canvas-border/50 hover:text-txt-light dark:text-txt-mutedDark dark:hover:bg-ink-800 dark:hover:text-txt-dark",
+    "border border-transparent text-muted hover:text-ink dark:hover:text-paper",
 };
 
 const SIZES = {
   sm: "px-3 py-1.5 text-xs gap-1.5",
-  md: "px-4 py-2.5 text-sm gap-2",
-  lg: "px-5 py-3 text-sm gap-2",
+  md: "px-4 py-2 text-sm gap-2",
+  lg: "px-6 py-3 text-sm gap-2",
 };
 
 export default function Button({
@@ -31,7 +31,7 @@ export default function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center rounded-2xl font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-indigo focus-visible:ring-offset-2 focus-visible:ring-offset-canvas-light disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-ink-950 ${
+      className={`inline-flex items-center justify-center rounded font-medium tracking-tight transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-not-allowed disabled:opacity-45 dark:focus-visible:ring-offset-ink ${
         VARIANTS[variant] || VARIANTS.primary
       } ${SIZES[size] || SIZES.md} ${className}`}
       {...props}
@@ -41,4 +41,3 @@ export default function Button({
     </button>
   );
 }
-

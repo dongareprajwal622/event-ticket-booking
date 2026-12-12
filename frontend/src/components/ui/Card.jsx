@@ -1,9 +1,9 @@
 export default function Card({ hoverLift = false, className = "", children, ...props }) {
   return (
     <div
-      className={`rounded-2xl border border-canvas-border bg-canvas-card/90 shadow-glass backdrop-blur-md dark:border-ink-700/80 dark:bg-ink-900/75 dark:shadow-glass-dark ${
+      className={`rounded border border-ink/20 bg-paper dark:border-paper/20 dark:bg-ink ${
         hoverLift
-          ? "transition-all duration-300 hover:-translate-y-1 hover:border-accent-indigo/40 hover:shadow-card-hover dark:hover:border-accent-violet/50"
+          ? "transition-transform duration-200 hover:-translate-y-1 hover:border-ink dark:hover:border-paper"
           : ""
       } ${className}`}
       {...props}
@@ -12,4 +12,3 @@ export default function Card({ hoverLift = false, className = "", children, ...p
     </div>
   );
 }
-
