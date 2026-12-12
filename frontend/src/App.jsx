@@ -18,12 +18,7 @@ function AppShell() {
   const location = useLocation();
 
   return (
-    <div className="relative min-h-screen bg-paper text-ink transition-colors duration-200 dark:bg-ink dark:text-paper">
-      {/* Subtle SVG paper-grain texture overlay */}
-      <div
-        aria-hidden="true"
-        className="paper-grain-overlay pointer-events-none fixed inset-0 z-50"
-      />
+    <div className="min-h-screen bg-paper text-ink transition-colors duration-200 dark:bg-ink dark:text-paper">
       <Navbar />
       <main>
         <RouteWipe routeKey={location.pathname}>

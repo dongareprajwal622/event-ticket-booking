@@ -1,9 +1,9 @@
 export default function Card({ hoverLift = false, className = "", children, ...props }) {
   return (
     <div
-      className={`rounded border border-ink/20 bg-paper dark:border-paper/20 dark:bg-ink ${
+      className={`rounded-xl border border-ink/10 bg-surface shadow-editorial dark:border-paper/10 dark:bg-ink-surface ${
         hoverLift
-          ? "transition-transform duration-200 hover:-translate-y-1 hover:border-ink dark:hover:border-paper"
+          ? "transition-all duration-200 hover:-translate-y-1 hover:shadow-lift"
           : ""
       } ${className}`}
       {...props}

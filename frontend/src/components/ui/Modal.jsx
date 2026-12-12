@@ -16,12 +16,12 @@ export default function Modal({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm"
     >
       <div
-        className={`w-full ${maxWidth} rounded-md border border-ink bg-paper p-6 text-ink dark:border-paper/40 dark:bg-ink dark:text-paper`}
+        className={`w-full ${maxWidth} rounded-xl border border-ink/15 bg-surface p-6 text-ink shadow-lift dark:border-paper/15 dark:bg-ink-surface dark:text-paper`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-ink/15 pb-4 dark:border-paper/15">
+        <div className="flex items-start justify-between gap-4 border-b border-ink/10 pb-4 dark:border-paper/10">
           <div>
             <h2
               id={titleId}
@@ -37,7 +37,7 @@ export default function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded border border-ink/20 p-1.5 text-ink transition hover:border-vermilion hover:text-vermilion focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion dark:border-paper/20 dark:text-paper"
+            className="rounded-md p-1.5 text-muted transition hover:bg-ink/5 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion dark:hover:bg-paper/10 dark:hover:text-paper"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
