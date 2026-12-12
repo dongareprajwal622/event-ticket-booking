@@ -232,24 +232,29 @@ export default function EventsPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="fixed inset-0 z-50 flex justify-end bg-black/50"
+            className="fixed inset-0 z-50 flex justify-end"
           >
+            <div
+              aria-hidden="true"
+              onClick={() => setDrawerOpen(false)}
+              className="fixed inset-0 z-0 bg-black/60 backdrop-blur-sm"
+            />
             <motion.aside
               aria-label="Filter events"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.2 }}
-              className="flex h-full w-full max-w-sm flex-col justify-between border-l border-border bg-surface p-6 text-ink shadow-xl"
+              className="relative z-10 flex h-full w-full max-w-sm flex-col justify-between border-l border-gray-200 bg-white p-6 text-gray-900 shadow-2xl dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
             >
               <div>
-                <div className="flex items-center justify-between border-b border-border pb-4">
-                  <h2 className="text-lg font-bold text-ink">Filters</h2>
+                <div className="flex items-center justify-between border-b border-gray-200 pb-4 dark:border-neutral-700">
+                  <h2 className="text-lg font-bold text-gray-900 dark:text-white">Filters</h2>
                   <button
                     type="button"
                     onClick={() => setDrawerOpen(false)}
                     aria-label="Close filters"
-                    className="rounded-md p-1.5 text-muted transition-colors hover:bg-page hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                    className="rounded-md p-1.5 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose dark:text-gray-300 dark:hover:bg-neutral-800 dark:hover:text-white"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -303,7 +308,7 @@ export default function EventsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+              <div className="flex items-center justify-between gap-3 border-t border-gray-200 pt-4 dark:border-neutral-700">
                 <Button variant="secondary" onClick={handleClearAll}>
                   Clear filters
                 </Button>

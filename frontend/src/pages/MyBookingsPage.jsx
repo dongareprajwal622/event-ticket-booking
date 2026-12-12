@@ -110,9 +110,9 @@ export default function MyBookingsPage() {
         subtitle={confirmBooking?.event?.name}
         maxWidth="max-w-sm"
       >
-        <p className="mt-4 text-sm text-ink">
+        <p className="mt-4 text-sm text-gray-700 dark:text-gray-300">
           Cancelling voids your booking for{" "}
-          <strong>
+          <strong className="font-semibold text-gray-900 dark:text-white">
             {confirmBooking?.tickets} ticket{confirmBooking?.tickets > 1 ? "s" : ""}
           </strong>{" "}
           and immediately returns those seats to the event.

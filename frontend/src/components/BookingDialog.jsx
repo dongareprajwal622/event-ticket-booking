@@ -44,7 +44,7 @@ export default function BookingDialog({ event, loading, error, onClose, onConfir
       {activeError && (
         <div
           role="alert"
-          className="mt-4 rounded-md border border-rose/40 bg-rose/10 px-4 py-3 text-sm font-medium text-rose-hover"
+          className="mt-4 rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-200"
         >
           {activeError}
         </div>
@@ -60,9 +60,11 @@ export default function BookingDialog({ event, loading, error, onClose, onConfir
           onChange={setQuantity}
         />
 
-        <div className="flex items-center justify-between border-t border-border pt-4">
-          <span className="text-sm font-medium text-muted">Total price</span>
-          <span className="text-xl font-bold text-ink">{formatPrice(total)}</span>
+        <div className="flex items-center justify-between border-t border-gray-200 pt-4 dark:border-neutral-700">
+          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Total price</span>
+          <span className="text-xl font-bold text-gray-900 dark:text-white">
+            {formatPrice(total)}
+          </span>
         </div>
 
         <div className="flex items-center justify-end gap-2">

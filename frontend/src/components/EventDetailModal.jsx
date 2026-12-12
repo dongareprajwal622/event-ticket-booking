@@ -63,7 +63,7 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
   const activeError = validationError || error;
 
   const fallbackStyle = event
-    ? CATEGORY_FALLBACK_BG[event.category] || "bg-ink text-white"
+    ? CATEGORY_FALLBACK_BG[event.category] || "bg-gray-900 text-white"
     : "";
   const FallbackIcon = event ? CATEGORY_ICONS[event.category] || Calendar : Calendar;
   const showImage = Boolean(event?.image_url) && !imgFailed;
@@ -96,17 +96,25 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: prefersReduced ? 0.08 : 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
         >
+          {/* Separate full-screen backdrop layer */}
+          <div
+            aria-hidden="true"
+            onClick={onClose}
+            className="fixed inset-0 z-0 bg-black/60 backdrop-blur-sm"
+          />
+
+          {/* Solid dialog panel above backdrop */}
           <motion.div
             initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
             transition={{ duration: prefersReduced ? 0.08 : 0.18 }}
-            className="relative grid w-full max-w-3xl overflow-hidden rounded-xl border border-border bg-surface text-ink shadow-xl sm:grid-cols-5"
+            className="relative z-10 grid w-full max-w-3xl overflow-hidden rounded-2xl border border-gray-200 bg-white text-gray-900 shadow-2xl dark:border-neutral-700 dark:bg-neutral-900 dark:text-white sm:grid-cols-5"
           >
-            {/* Left Poster */}
-            <div className="relative h-56 bg-strip sm:col-span-2 sm:h-auto">
+            {/* Left Poster (hidden on mobile) */}
+            <div className="relative hidden bg-gray-100 dark:bg-neutral-800 sm:col-span-2 sm:block">
               {showImage ? (
                 <img
                   src={event.image_url}
@@ -119,12 +127,12 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
                 />
               ) : (
                 <div className={`flex h-full w-full items-center justify-center p-6 ${fallbackStyle}`}>
-                  <FallbackIcon className="h-16 w-16 opacity-80" aria-hidden="true" />
+                  <FallbackIcon className="h-16 w-16 opacity-85" aria-hidden="true" />
                 </div>
               )}
             </div>
 
-            {/* Right Event Details + Booking Stepper */}
+            {/* Right Event Details + Booking Stepper (24px / p-6 padding) */}
             <div className="flex flex-col justify-between p-6 sm:col-span-3">
               <div>
                 <div className="flex items-start justify-between gap-3">
@@ -141,17 +149,20 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
                     type="button"
                     onClick={onClose}
                     aria-label="Close dialog"
-                    className="rounded-md p-1.5 text-muted transition-colors hover:bg-page hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                    className="rounded-md p-1.5 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose dark:text-gray-300 dark:hover:bg-neutral-800 dark:hover:text-white"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
 
-                <h2 id="event-detail-title" className="mt-3 text-2xl font-bold text-ink">
+                <h2
+                  id="event-detail-title"
+                  className="mt-4 text-2xl font-bold text-gray-900 dark:text-white"
+                >
                   {event.name}
                 </h2>
 
-                <div className="mt-3 space-y-2 text-sm text-muted">
+                <div className="mt-3 space-y-2 text-sm text-gray-700 dark:text-gray-300">
                   <p className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 shrink-0 text-rose" aria-hidden="true" />
                     <span>{event.venue}</span>
@@ -162,13 +173,15 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
                   </p>
                 </div>
 
-                <p className="mt-3 text-sm font-medium text-ink">
+                <p className="mt-3 text-sm text-gray-700 dark:text-gray-300">
                   Price per ticket:{" "}
-                  <span className="font-bold">{formatPrice(event.price)}</span>
+                  <span className="font-bold text-gray-900 dark:text-white">
+                    {formatPrice(event.price)}
+                  </span>
                 </p>
 
                 {bookingDisabled && (
-                  <p className="mt-3 rounded-md border border-border bg-page px-3.5 py-2 text-sm font-medium text-muted">
+                  <p className="mt-3 rounded-lg border border-gray-200 bg-gray-100 px-3.5 py-2.5 text-sm font-medium text-gray-800 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200">
                     {started
                       ? "Booking is closed because this event has already started."
                       : "This event is currently sold out."}
@@ -179,13 +192,13 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
               {activeError && (
                 <div
                   role="alert"
-                  className="mt-4 rounded-md border border-rose/40 bg-rose/10 px-3.5 py-2.5 text-sm font-medium text-rose-hover"
+                  className="mt-4 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-200"
                 >
                   {activeError}
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
+              <form onSubmit={handleSubmit} className="mt-5 space-y-5" noValidate>
                 {!bookingDisabled && (
                   <Stepper
                     id="detail-tickets-input"
@@ -197,12 +210,12 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
                   />
                 )}
 
-                <div className="flex items-center justify-between rounded-lg border border-border bg-page px-4 py-3">
+                <div className="flex items-center justify-between gap-4 border-t border-gray-200 pt-4 dark:border-neutral-700">
                   <div>
-                    <span className="block text-xs font-medium text-muted">
+                    <span className="block text-xs font-medium text-gray-600 dark:text-gray-300">
                       {bookingDisabled ? "Ticket price" : "Total"}
                     </span>
-                    <span className="text-xl font-bold text-ink">
+                    <span className="text-xl font-bold text-gray-900 dark:text-white">
                       {bookingDisabled ? formatPrice(event.price) : formatPrice(total)}
                     </span>
                   </div>

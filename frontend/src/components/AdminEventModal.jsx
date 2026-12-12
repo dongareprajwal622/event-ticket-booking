@@ -110,7 +110,7 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
       {activeError && (
         <div
           role="alert"
-          className="mt-4 rounded-md border border-rose/40 bg-rose/10 px-4 py-3 text-sm font-medium text-rose-hover"
+          className="mt-4 rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-200"
         >
           {activeError}
         </div>
@@ -128,14 +128,17 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
           />
 
           <div>
-            <label htmlFor="ev-category" className="block text-sm font-medium text-ink">
+            <label
+              htmlFor="ev-category"
+              className="block text-sm font-medium text-gray-900 dark:text-gray-100"
+            >
               Category
             </label>
             <select
               id="ev-category"
               value={form.category}
               onChange={(e) => updateField("category", e.target.value)}
-              className="mt-1.5 block w-full rounded-md border border-border bg-surface px-3 py-2 text-sm capitalize text-ink focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/20"
+              className="mt-1.5 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm capitalize text-gray-900 focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/20 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -211,8 +214,10 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
 
         {/* Live Poster Preview */}
         <div className="flex flex-col">
-          <span className="text-sm font-medium text-ink">Poster preview</span>
-          <div className="mt-1.5 aspect-[2/3] w-full overflow-hidden rounded-lg border border-border bg-strip">
+          <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+            Poster preview
+          </span>
+          <div className="mt-1.5 aspect-[2/3] w-full overflow-hidden rounded-lg border border-gray-200 bg-gray-100 dark:border-neutral-700 dark:bg-neutral-800">
             {isHttpUrl && !previewError ? (
               <img
                 src={trimmedUrl}
@@ -235,7 +240,7 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
           </div>
         </div>
 
-        <div className="flex justify-end gap-2.5 border-t border-border pt-4 sm:col-span-3">
+        <div className="flex justify-end gap-2.5 border-t border-gray-200 pt-4 dark:border-neutral-700 sm:col-span-3">
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
