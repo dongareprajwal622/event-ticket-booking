@@ -3,9 +3,15 @@ from decimal import Decimal
 
 from fastapi import APIRouter, Depends, Query, status
 
-from app.core.dependencies import get_current_user, get_event_service, require_admin
+from app.core.dependencies import (
+    get_booking_service,
+    get_current_user,
+    get_event_service,
+    require_admin,
+)
 from app.models.event import EventCategory
 from app.models.user import User
+from app.schemas.booking import BookEventRequest, BookingResponse
 from app.schemas.common import ensure_utc_datetime
 from app.schemas.event import (
     AddSeatsRequest,
@@ -13,6 +19,7 @@ from app.schemas.event import (
     EventResponse,
     EventUpdateRequest,
 )
+from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -122,4 +129,24 @@ def add_seats(
     """Add seats to an existing event (admin only)."""
     event = event_service.add_seats(event_id, payload.seats)
     return EventResponse.model_validate(event)
+
+
+@router.post(
+    "/{event_id}/book",
+    response_model=BookingResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def book_event(
+    event_id: int,
+    payload: BookEventRequest,
+    current_user: User = Depends(get_current_user),
+    booking_service: BookingService = Depends(get_booking_service),
+) -> BookingResponse:
+    """Book one or more tickets for an upcoming event."""
+    booking = booking_service.book_tickets(
+        user_id=current_user.id,
+        event_id=event_id,
+        tickets=payload.tickets,
+    )
+    return BookingResponse.model_validate(booking)
 

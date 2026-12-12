@@ -134,3 +134,4 @@ def test_book_more_than_available_seats_raises_conflict_and_leaves_seats() -> No
         service.book_tickets(user_id=1, event_id=1, tickets=3)
 
     assert event.seats_available == 2
+

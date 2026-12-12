@@ -2,6 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Protocol
 
+from app.models.booking import Booking
 from app.models.event import Event
 from app.models.user import User
 
@@ -67,3 +68,19 @@ class EventRepositoryProtocol(Protocol):
     def delete(self, event: Event) -> None: ...
 
     def add_seats(self, event_id: int, seats: int) -> Event | None: ...
+
+
+class BookingRepositoryProtocol(Protocol):
+    """Persistence contract for Booking entities and atomic seat updates."""
+
+    def get_event(self, event_id: int) -> Event | None: ...
+
+    def create_booking_atomic(
+        self,
+        *,
+        user_id: int,
+        event: Event,
+        tickets: int,
+        total_price: Decimal,
+        booked_at: datetime,
+    ) -> Booking | None: ...

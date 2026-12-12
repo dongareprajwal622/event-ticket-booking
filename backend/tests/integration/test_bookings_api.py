@@ -106,3 +106,4 @@ def test_book_requires_authentication(client: TestClient, db_session: Session) -
     event = create_event(db_session, code="BOOK-401")
     response = client.post(f"/api/events/{event.id}/book", json={"tickets": 1})
     assert response.status_code == 401
+
