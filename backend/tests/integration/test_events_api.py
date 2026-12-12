@@ -155,3 +155,64 @@ def test_search_events_without_filters_returns_all_ordered(
     assert response.status_code == 200
     assert [item["code"] for item in response.json()] == ["E1", "E2"]
 
+
+def test_admin_can_update_event_with_own_code(
+    client: TestClient, db_session: Session
+) -> None:
+    admin = create_admin(db_session)
+    event = create_event(db_session, code="UPD-01", name="Original")
+    payload = event_payload(code="UPD-01", name="Updated Name", seats_available=250)
+
+    response = client.put(
+        f"/api/events/{event.id}",
+        json=payload,
+        headers=auth_headers_for(admin),
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["code"] == "UPD-01"
+    assert data["name"] == "Updated Name"
+    assert data["seats_available"] == 250
+
+
+def test_update_event_duplicate_code_returns_409(
+    client: TestClient, db_session: Session
+) -> None:
+    admin = create_admin(db_session)
+    create_event(db_session, code="TAKEN")
+    other = create_event(db_session, code="MINE")
+
+    response = client.put(
+        f"/api/events/{other.id}",
+        json=event_payload(code="TAKEN"),
+        headers=auth_headers_for(admin),
+    )
+
+    assert response.status_code == 409
+    assert "TAKEN" in response.json()["detail"]
+
+
+def test_update_missing_event_returns_404(client: TestClient, db_session: Session) -> None:
+    admin = create_admin(db_session)
+    response = client.put(
+        "/api/events/9999",
+        json=event_payload(code="X"),
+        headers=auth_headers_for(admin),
+    )
+
+    assert response.status_code == 404
+    assert "detail" in response.json()
+
+
+def test_non_admin_cannot_update_event(client: TestClient, db_session: Session) -> None:
+    user = create_user(db_session)
+    event = create_event(db_session, code="LOCKED")
+    response = client.put(
+        f"/api/events/{event.id}",
+        json=event_payload(code="LOCKED"),
+        headers=auth_headers_for(user),
+    )
+
+    assert response.status_code == 403
+

@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.core.exceptions import ConflictError
+from app.core.exceptions import ConflictError, NotFoundError
 from app.services.event_service import EventService
 
 
@@ -88,7 +88,29 @@ class FakeEventRepository:
             results = [e for e in results if e.price >= min_price]
         if max_price is not None:
             results = [e for e in results if e.price <= max_price]
-        return sorted(results, key=lambda e: e.starts_at)
+        stmt_list = sorted(results, key=lambda e: e.starts_at)
+        return stmt_list
+
+    def update(
+        self,
+        event: FakeEvent,
+        *,
+        code: str,
+        name: str,
+        venue: str,
+        category: str,
+        starts_at: datetime,
+        price: Decimal,
+        seats_available: int,
+    ) -> FakeEvent:
+        event.code = code
+        event.name = name
+        event.venue = venue
+        event.category = category
+        event.starts_at = starts_at
+        event.price = price
+        event.seats_available = seats_available
+        return event
 
 
 def test_create_event_succeeds() -> None:
@@ -205,4 +227,85 @@ def test_search_events_combines_filters() -> None:
         max_price=Decimal("50.00"),
     )
     assert [e.code for e in found] == ["C1"]
+
+
+def test_update_event_allows_keeping_own_code() -> None:
+    repo = FakeEventRepository()
+    service = EventService(repo)
+    now = datetime.now(UTC)
+    created = service.create_event(
+        code="OWN-1",
+        name="Old Name",
+        venue="Old Venue",
+        category="concert",
+        starts_at=now + timedelta(days=5),
+        price=Decimal("20.00"),
+        seats_available=10,
+    )
+
+    updated = service.update_event(
+        created.id,
+        code="OWN-1",
+        name="New Name",
+        venue="New Venue",
+        category="theatre",
+        starts_at=now + timedelta(days=6),
+        price=Decimal("30.00"),
+        seats_available=25,
+    )
+    assert updated.name == "New Name"
+    assert updated.code == "OWN-1"
+
+
+def test_update_event_conflict_with_other_event_code() -> None:
+    repo = FakeEventRepository()
+    service = EventService(repo)
+    now = datetime.now(UTC)
+    service.create_event(
+        code="EVT-A",
+        name="A",
+        venue="V",
+        category="concert",
+        starts_at=now + timedelta(days=2),
+        price=Decimal("10.00"),
+        seats_available=10,
+    )
+    second = service.create_event(
+        code="EVT-B",
+        name="B",
+        venue="V",
+        category="concert",
+        starts_at=now + timedelta(days=3),
+        price=Decimal("10.00"),
+        seats_available=10,
+    )
+
+    with pytest.raises(ConflictError, match="EVT-A"):
+        service.update_event(
+            second.id,
+            code="EVT-A",
+            name="B",
+            venue="V",
+            category="concert",
+            starts_at=now + timedelta(days=3),
+            price=Decimal("10.00"),
+            seats_available=10,
+        )
+
+
+def test_update_missing_event_raises_not_found() -> None:
+    repo = FakeEventRepository()
+    service = EventService(repo)
+
+    with pytest.raises(NotFoundError):
+        service.update_event(
+            999,
+            code="NONE",
+            name="X",
+            venue="Y",
+            category="concert",
+            starts_at=datetime.now(UTC) + timedelta(days=1),
+            price=Decimal("10.00"),
+            seats_available=5,
+        )
 
