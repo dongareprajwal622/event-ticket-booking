@@ -20,3 +20,4 @@ export default function Badge({ tone = "neutral", className = "", children }) {
     </span>
   );
 }
+

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { AlertCircle } from "lucide-react";
 import { CATEGORIES } from "../utils/format";
+import { Button, Input, Modal } from "./ui";
 
 function toLocalInputValue(isoString) {
   if (!isoString) return "";
@@ -42,8 +44,6 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
     }
   }, [event, open]);
 
-  if (!open) return null;
-
   const activeError = validationError || error;
 
   function updateField(field, value) {
@@ -83,159 +83,116 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
   }
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="admin-event-modal-title"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+    <Modal
+      open={open}
+      onClose={onClose}
+      titleId="admin-event-modal-title"
+      title={event ? "Edit event" : "Create event"}
+      subtitle={event ? `Updating ${event.code}` : "Publish a new live event to the catalog"}
+      maxWidth="max-w-lg"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-        <div className="flex items-center justify-between">
-          <h2 id="admin-event-modal-title" className="text-xl font-bold text-slate-900">
-            {event ? "Edit event" : "Create event"}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+      {activeError && (
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-2 rounded-2xl border border-tone-rose/30 bg-tone-rose/10 px-4 py-3 text-sm text-tone-rose"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{activeError}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2" noValidate>
+        <Input
+          id="ev-code"
+          label="Event code"
+          type="text"
+          value={form.code}
+          onChange={(e) => updateField("code", e.target.value)}
+          placeholder="CONF-2026"
+        />
+
+        <div>
+          <label
+            htmlFor="ev-category"
+            className="block text-sm font-medium text-txt-light dark:text-txt-dark"
           >
-            ✕
-          </button>
+            Category
+          </label>
+          <select
+            id="ev-category"
+            value={form.category}
+            onChange={(e) => updateField("category", e.target.value)}
+            className="mt-1.5 block w-full rounded-2xl border border-canvas-border bg-canvas-card px-3.5 py-2.5 text-sm capitalize text-txt-light focus:border-accent-indigo focus:outline-none focus:ring-2 focus:ring-accent-indigo/25 dark:border-ink-700 dark:bg-ink-800/80 dark:text-txt-dark"
+          >
+            {CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {activeError && (
-          <div
-            role="alert"
-            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-          >
-            {activeError}
-          </div>
-        )}
+        <div className="sm:col-span-2">
+          <Input
+            id="ev-name"
+            label="Event name"
+            type="text"
+            value={form.name}
+            onChange={(e) => updateField("name", e.target.value)}
+            placeholder="Summer Music Festival"
+          />
+        </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="ev-code" className="block text-sm font-medium text-slate-700">
-              Event code
-            </label>
-            <input
-              id="ev-code"
-              type="text"
-              value={form.code}
-              onChange={(e) => updateField("code", e.target.value)}
-              placeholder="CONF-2026"
-              className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
-            />
-          </div>
+        <div className="sm:col-span-2">
+          <Input
+            id="ev-venue"
+            label="Venue"
+            type="text"
+            value={form.venue}
+            onChange={(e) => updateField("venue", e.target.value)}
+            placeholder="National Stadium"
+          />
+        </div>
 
-          <div>
-            <label htmlFor="ev-category" className="block text-sm font-medium text-slate-700">
-              Category
-            </label>
-            <select
-              id="ev-category"
-              value={form.category}
-              onChange={(e) => updateField("category", e.target.value)}
-              className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm capitalize focus:border-brand-500 focus:outline-none"
-            >
-              {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="sm:col-span-2">
+          <Input
+            id="ev-starts"
+            label="Starts at"
+            type="datetime-local"
+            value={form.starts_at}
+            onChange={(e) => updateField("starts_at", e.target.value)}
+          />
+        </div>
 
-          <div className="sm:col-span-2">
-            <label htmlFor="ev-name" className="block text-sm font-medium text-slate-700">
-              Event name
-            </label>
-            <input
-              id="ev-name"
-              type="text"
-              value={form.name}
-              onChange={(e) => updateField("name", e.target.value)}
-              placeholder="Summer Music Festival"
-              className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
-            />
-          </div>
+        <Input
+          id="ev-price"
+          label="Price ($)"
+          type="number"
+          min="0"
+          step="0.01"
+          value={form.price}
+          onChange={(e) => updateField("price", e.target.value)}
+        />
 
-          <div className="sm:col-span-2">
-            <label htmlFor="ev-venue" className="block text-sm font-medium text-slate-700">
-              Venue
-            </label>
-            <input
-              id="ev-venue"
-              type="text"
-              value={form.venue}
-              onChange={(e) => updateField("venue", e.target.value)}
-              placeholder="National Stadium"
-              className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
-            />
-          </div>
+        <Input
+          id="ev-seats"
+          label="Seats available"
+          type="number"
+          min="0"
+          step="1"
+          value={form.seats_available}
+          onChange={(e) => updateField("seats_available", e.target.value)}
+        />
 
-          <div className="sm:col-span-2">
-            <label htmlFor="ev-starts" className="block text-sm font-medium text-slate-700">
-              Starts at
-            </label>
-            <input
-              id="ev-starts"
-              type="datetime-local"
-              value={form.starts_at}
-              onChange={(e) => updateField("starts_at", e.target.value)}
-              className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="ev-price" className="block text-sm font-medium text-slate-700">
-              Price ($)
-            </label>
-            <input
-              id="ev-price"
-              type="number"
-              min="0"
-              step="0.01"
-              value={form.price}
-              onChange={(e) => updateField("price", e.target.value)}
-              className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="ev-seats" className="block text-sm font-medium text-slate-700">
-              Seats available
-            </label>
-            <input
-              id="ev-seats"
-              type="number"
-              min="0"
-              step="1"
-              value={form.seats_available}
-              onChange={(e) => updateField("seats_available", e.target.value)}
-              className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
-            >
-              {loading ? "Saving..." : event ? "Save changes" : "Create event"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex justify-end gap-2.5 pt-2 sm:col-span-2">
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" loading={loading}>
+            {loading ? "Saving..." : event ? "Save changes" : "Create event"}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }
-

@@ -12,3 +12,4 @@ export default function Card({ hoverLift = false, className = "", children, ...p
     </div>
   );
 }
+

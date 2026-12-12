@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { AlertCircle, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { Button, Card, Input } from "./ui";
 
 export default function AuthForm({ mode, onSubmit, loading, error }) {
   const isRegister = mode === "register";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [validationError, setValidationError] = useState("");
 
   const activeError = validationError || error;
@@ -37,80 +40,79 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <Card className="w-full max-w-md p-6 sm:p-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-txt-light dark:text-txt-dark sm:text-3xl">
           {isRegister ? "Create your account" : "Welcome back"}
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-txt-mutedLight dark:text-txt-mutedDark">
           {isRegister
-            ? "Sign up to browse events and reserve seats instantly."
-            : "Sign in to manage bookings and reserve seats."}
+            ? "Sign up to discover live events and reserve seats in seconds."
+            : "Sign in to explore upcoming shows and manage your passes."}
         </p>
       </div>
 
       {activeError && (
         <div
           role="alert"
-          className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="mb-5 flex items-start gap-2 rounded-2xl border border-tone-rose/30 bg-tone-rose/10 px-4 py-3 text-sm text-tone-rose"
         >
-          {activeError}
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{activeError}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {isRegister && (
-          <div>
-            <label htmlFor="auth-name" className="block text-sm font-medium text-slate-700">
-              Full name
-            </label>
-            <input
-              id="auth-name"
-              type="text"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Jane Doe"
-              className="mt-1 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-            />
-          </div>
+          <Input
+            id="auth-name"
+            label="Full name"
+            icon={User}
+            type="text"
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Jane Doe"
+          />
         )}
 
-        <div>
-          <label htmlFor="auth-email" className="block text-sm font-medium text-slate-700">
-            Email address
-          </label>
-          <input
-            id="auth-email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            className="mt-1 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-          />
-        </div>
+        <Input
+          id="auth-email"
+          label="Email address"
+          icon={Mail}
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+        />
 
-        <div>
-          <label htmlFor="auth-password" className="block text-sm font-medium text-slate-700">
-            Password
-          </label>
-          <input
-            id="auth-password"
-            type="password"
-            autoComplete={isRegister ? "new-password" : "current-password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder={isRegister ? "At least 6 characters" : "Enter your password"}
-            className="mt-1 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-          />
-        </div>
+        <Input
+          id="auth-password"
+          label="Password"
+          icon={Lock}
+          type={showPassword ? "text" : "password"}
+          autoComplete={isRegister ? "new-password" : "current-password"}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder={isRegister ? "At least 6 characters" : "Enter your password"}
+          rightElement={
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide secret input" : "Reveal secret input"}
+              className="rounded-lg p-1 text-txt-mutedLight transition hover:text-txt-light focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-indigo dark:text-txt-mutedDark dark:hover:text-txt-dark"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          }
+        />
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button type="submit" loading={loading} size="lg" className="mt-2 w-full">
           {loading
             ? isRegister
               ? "Creating account..."
@@ -118,27 +120,32 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
             : isRegister
               ? "Create account"
               : "Sign in"}
-        </button>
+        </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 text-center text-sm text-txt-mutedLight dark:text-txt-mutedDark">
         {isRegister ? (
           <>
             Already have an account?{" "}
-            <Link to="/login" className="font-semibold text-brand-600 hover:text-brand-700">
+            <Link
+              to="/login"
+              className="font-semibold text-accent-indigo hover:text-accent-pink dark:text-brand-400"
+            >
               Sign in
             </Link>
           </>
         ) : (
           <>
             New to TicketPulse?{" "}
-            <Link to="/register" className="font-semibold text-brand-600 hover:text-brand-700">
+            <Link
+              to="/register"
+              className="font-semibold text-accent-indigo hover:text-accent-pink dark:text-brand-400"
+            >
               Create an account
             </Link>
           </>
         )}
       </p>
-    </div>
+    </Card>
   );
 }
-

@@ -56,3 +56,4 @@ export default function Stepper({ id, label, value, min = 1, max, onChange }) {
     </div>
   );
 }
+

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import AuthForm from "../components/AuthForm";
+import AuthSplitLayout from "../components/AuthSplitLayout";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "../hooks/useToast";
 
@@ -30,9 +31,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-10">
+    <AuthSplitLayout>
       <AuthForm mode="login" onSubmit={handleLogin} loading={loading} error={error} />
-    </div>
+    </AuthSplitLayout>
   );
 }
-

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
+import { Armchair, CalendarCheck2, Layers, Pencil, Plus, PlusCircle, Trash2 } from "lucide-react";
 import { eventsApi } from "../api/client";
 import AddSeatsModal from "../components/AddSeatsModal";
 import AdminEventModal from "../components/AdminEventModal";
+import { Badge, Button, Card, Skeleton } from "../components/ui";
 import { useToast } from "../hooks/useToast";
-import { formatDateTime, formatPrice } from "../utils/format";
+import { formatDateTime, formatPrice, hasEventStarted } from "../utils/format";
 
 export default function AdminPage() {
   const [events, setEvents] = useState([]);
@@ -93,112 +95,223 @@ export default function AdminPage() {
     }
   }
 
+  const totalSeats = events.reduce((acc, ev) => acc + ev.seats_available, 0);
+  const upcomingCount = events.filter((ev) => !hasEventStarted(ev.starts_at)).length;
+
+  const stats = [
+    { label: "Total events", value: events.length, Icon: Layers, tone: "bg-cat-concert" },
+    { label: "Upcoming events", value: upcomingCount, Icon: CalendarCheck2, tone: "bg-cat-conference" },
+    { label: "Total seats open", value: totalSeats, Icon: Armchair, tone: "bg-cat-sports" },
+  ];
+
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Admin Event Management
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-txt-light dark:text-txt-dark sm:text-3xl">
+            Admin Event Studio
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Create, edit, delete events, and replenish seat inventory.
+          <p className="mt-1 text-sm text-txt-mutedLight dark:text-txt-mutedDark">
+            Manage catalog events, pricing, and live seat inventory.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreate}
-          className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
-        >
-          + Create event
-        </button>
+        <Button onClick={openCreate}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Create event
+        </Button>
+      </div>
+
+      {/* Stats row */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {stats.map(({ label, value, Icon, tone }) => (
+          <Card key={label} className="flex items-center gap-4 p-5">
+            <span
+              className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-txt-dark shadow-glow ${tone}`}
+            >
+              <Icon className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-wider text-txt-mutedLight dark:text-txt-mutedDark">
+                {label}
+              </span>
+              <p className="font-display text-2xl font-extrabold text-txt-light dark:text-txt-dark">
+                {value}
+              </p>
+            </div>
+          </Card>
+        ))}
       </div>
 
       {error && (
         <div
           role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+          className="rounded-2xl border border-tone-rose/30 bg-tone-rose/10 p-4 text-sm text-tone-rose"
         >
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="h-48 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+        <Skeleton className="h-56 w-full" />
       ) : events.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <h2 className="text-base font-semibold text-slate-900">No events created yet</h2>
-          <p className="mt-1 text-sm text-slate-500">
+        <Card className="p-12 text-center">
+          <h2 className="font-display text-lg font-bold text-txt-light dark:text-txt-dark">
+            No events created yet
+          </h2>
+          <p className="mt-1 text-sm text-txt-mutedLight dark:text-txt-mutedDark">
             Click &ldquo;Create event&rdquo; to publish your first event.
           </p>
-        </div>
+        </Card>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                <tr>
-                  <th className="px-4 py-3">Code</th>
-                  <th className="px-4 py-3">Event</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Starts</th>
-                  <th className="px-4 py-3">Price</th>
-                  <th className="px-4 py-3">Seats</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {events.map((event) => (
-                  <tr key={event.id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3 font-mono text-xs font-medium text-slate-700">
-                      {event.code}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-slate-900">{event.name}</div>
-                      <div className="text-xs text-slate-500">{event.venue}</div>
-                    </td>
-                    <td className="px-4 py-3 capitalize text-slate-700">{event.category}</td>
-                    <td className="px-4 py-3 text-slate-600">{formatDateTime(event.starts_at)}</td>
-                    <td className="px-4 py-3 font-medium text-slate-900">
-                      {formatPrice(event.price)}
-                    </td>
-                    <td className="px-4 py-3 font-semibold text-slate-800">
-                      {event.seats_available}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex flex-wrap justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSeatsError("");
-                            setSeatsEvent(event);
-                          }}
-                          className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
-                        >
-                          + Seats
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openEdit(event)}
-                          className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(event)}
-                          className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
+        <>
+          {/* Desktop table */}
+          <Card className="hidden overflow-hidden md:block">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-canvas-border text-left text-sm dark:divide-ink-800">
+                <thead className="bg-canvas-light/70 text-xs font-semibold uppercase tracking-wider text-txt-mutedLight dark:bg-ink-800/60 dark:text-txt-mutedDark">
+                  <tr>
+                    <th className="px-5 py-3.5">Code</th>
+                    <th className="px-5 py-3.5">Event</th>
+                    <th className="px-5 py-3.5">Category</th>
+                    <th className="px-5 py-3.5">Starts</th>
+                    <th className="px-5 py-3.5">Price</th>
+                    <th className="px-5 py-3.5">Seats</th>
+                    <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-canvas-border/70 dark:divide-ink-800/70">
+                  {events.map((event) => (
+                    <tr
+                      key={event.id}
+                      className="transition hover:bg-canvas-light/60 dark:hover:bg-ink-800/40"
+                    >
+                      <td className="px-5 py-4 font-mono text-xs font-semibold text-accent-indigo dark:text-brand-400">
+                        {event.code}
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="font-display font-bold text-txt-light dark:text-txt-dark">
+                          {event.name}
+                        </div>
+                        <div className="text-xs text-txt-mutedLight dark:text-txt-mutedDark">
+                          {event.venue}
+                        </div>
+                      </td>
+                      <td className="px-5 py-4">
+                        <Badge tone="indigo" className="capitalize">
+                          {event.category}
+                        </Badge>
+                      </td>
+                      <td className="px-5 py-4 text-xs text-txt-mutedLight dark:text-txt-mutedDark">
+                        {formatDateTime(event.starts_at)}
+                      </td>
+                      <td className="px-5 py-4 font-semibold text-txt-light dark:text-txt-dark">
+                        {formatPrice(event.price)}
+                      </td>
+                      <td className="px-5 py-4">
+                        <Badge tone={event.seats_available === 0 ? "rose" : "emerald"}>
+                          {event.seats_available}
+                        </Badge>
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            aria-label={`Add seats to ${event.name}`}
+                            onClick={() => {
+                              setSeatsError("");
+                              setSeatsEvent(event);
+                            }}
+                          >
+                            <PlusCircle className="h-3.5 w-3.5 text-accent-indigo" aria-hidden="true" />
+                            Seats
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            aria-label={`Edit ${event.name}`}
+                            onClick={() => openEdit(event)}
+                          >
+                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="danger"
+                            aria-label={`Delete ${event.name}`}
+                            onClick={() => handleDelete(event)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
+          {/* Mobile cards */}
+          <div className="space-y-3 md:hidden">
+            {events.map((event) => (
+              <Card key={event.id} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="font-mono text-xs font-semibold text-accent-indigo dark:text-brand-400">
+                      {event.code}
+                    </span>
+                    <h2 className="font-display text-base font-bold text-txt-light dark:text-txt-dark">
+                      {event.name}
+                    </h2>
+                    <p className="text-xs text-txt-mutedLight dark:text-txt-mutedDark">
+                      {event.venue} • {formatDateTime(event.starts_at)}
+                    </p>
+                  </div>
+                  <Badge tone="indigo" className="capitalize">
+                    {event.category}
+                  </Badge>
+                </div>
+
+                <div className="flex items-center justify-between border-t border-canvas-border pt-3 dark:border-ink-800">
+                  <div className="text-sm font-bold text-txt-light dark:text-txt-dark">
+                    {formatPrice(event.price)} •{" "}
+                    <span className="text-tone-emerald">{event.seats_available} seats</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      aria-label={`Add seats to ${event.name}`}
+                      onClick={() => {
+                        setSeatsError("");
+                        setSeatsEvent(event);
+                      }}
+                    >
+                      <PlusCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      aria-label={`Edit ${event.name}`}
+                      onClick={() => openEdit(event)}
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      aria-label={`Delete ${event.name}`}
+                      onClick={() => handleDelete(event)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))}
           </div>
-        </div>
+        </>
       )}
 
       <AdminEventModal
@@ -220,4 +333,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
