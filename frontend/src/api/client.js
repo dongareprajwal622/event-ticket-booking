@@ -100,3 +100,4 @@ export const bookingsApi = {
   listMine: () => apiRequest("/bookings/me"),
   cancel: (id) => apiRequest(`/bookings/${id}/cancel`, { method: "POST" }),
 };
+

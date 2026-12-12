@@ -62,3 +62,4 @@ describe("AuthForm", () => {
     expect(screen.getByRole("button", { name: /signing in/i })).toBeDisabled();
   });
 });
+

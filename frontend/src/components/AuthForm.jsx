@@ -141,3 +141,4 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
     </div>
   );
 }
+
