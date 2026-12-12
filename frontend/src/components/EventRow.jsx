@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Reveal } from "../motion";
 import PosterCard from "./PosterCard";
 
 export default function EventRow({ title, events, onSelectEvent, onSeeAll }) {
@@ -17,20 +18,21 @@ export default function EventRow({ title, events, onSelectEvent, onSeeAll }) {
   }
 
   return (
-    <section className="space-y-3.5">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="font-display text-xl font-extrabold tracking-tight text-txt-light dark:text-txt-dark sm:text-2xl">
-          {title}
-        </h2>
-        <div className="flex items-center gap-2">
+    <section className="space-y-4 border-t border-ink/15 pt-8 dark:border-paper/15">
+      <div className="flex items-end justify-between gap-4">
+        <Reveal
+          text={title}
+          as="h2"
+          className="font-display text-2xl font-black tracking-tight text-ink dark:text-paper sm:text-3xl"
+        />
+        <div className="flex items-center gap-3">
           {onSeeAll && (
             <button
               type="button"
               onClick={onSeeAll}
-              className="inline-flex items-center gap-1 rounded-pill px-3 py-1 text-xs font-semibold text-accent-indigo transition hover:text-accent-pink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-indigo dark:text-brand-400"
+              className="font-mono text-xs font-bold uppercase tracking-wider text-vermilion underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion"
             >
-              See all
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              See all →
             </button>
           )}
           <div className="hidden items-center gap-1.5 md:flex">
@@ -38,7 +40,7 @@ export default function EventRow({ title, events, onSelectEvent, onSeeAll }) {
               type="button"
               onClick={() => scrollByDirection(-1)}
               aria-label={`Scroll ${title} left`}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-pill border border-canvas-border bg-canvas-card text-txt-light transition hover:border-accent-indigo/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-indigo dark:border-ink-700 dark:bg-ink-900 dark:text-txt-dark"
+              className="inline-flex h-8 w-8 items-center justify-center rounded border border-ink/25 bg-paper text-ink transition hover:border-ink dark:border-paper/25 dark:bg-ink dark:text-paper"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -46,7 +48,7 @@ export default function EventRow({ title, events, onSelectEvent, onSeeAll }) {
               type="button"
               onClick={() => scrollByDirection(1)}
               aria-label={`Scroll ${title} right`}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-pill border border-canvas-border bg-canvas-card text-txt-light transition hover:border-accent-indigo/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-indigo dark:border-ink-700 dark:bg-ink-900 dark:text-txt-dark"
+              className="inline-flex h-8 w-8 items-center justify-center rounded border border-ink/25 bg-paper text-ink transition hover:border-ink dark:border-paper/25 dark:bg-ink dark:text-paper"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -58,20 +60,15 @@ export default function EventRow({ title, events, onSelectEvent, onSeeAll }) {
         ref={scrollerRef}
         className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {events.map((event, idx) => (
+        {events.map((event) => (
           <div
             key={event.id}
             className="w-[calc(50%-0.5rem)] shrink-0 snap-start sm:w-[calc(33.333%-0.67rem)] lg:w-[calc(20%-0.8rem)]"
           >
-            <PosterCard
-              event={event}
-              onSelect={onSelectEvent}
-              style={{ animationDelay: `${Math.min(idx, 6) * 50}ms` }}
-            />
+            <PosterCard event={event} onSelect={onSelectEvent} />
           </div>
         ))}
       </div>
     </section>
   );
 }
-
