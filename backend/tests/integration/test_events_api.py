@@ -1,0 +1,60 @@
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+from tests.factories import auth_headers_for, create_admin, create_user, event_payload
+
+
+def test_admin_can_create_event(client: TestClient, db_session: Session) -> None:
+    admin = create_admin(db_session)
+    payload = event_payload(code="JAZZ-2026", category="concert")
+
+    response = client.post("/api/events", json=payload, headers=auth_headers_for(admin))
+
+    assert response.status_code == 201
+    data = response.json()
+    assert data["code"] == "JAZZ-2026"
+    assert data["category"] == "concert"
+    assert data["seats_available"] == 100
+    assert data["price"] == "99.50"
+
+
+def test_create_event_duplicate_code_returns_409(
+    client: TestClient, db_session: Session
+) -> None:
+    admin = create_admin(db_session)
+    headers = auth_headers_for(admin)
+    payload = event_payload(code="DUP-01")
+
+    first = client.post("/api/events", json=payload, headers=headers)
+    assert first.status_code == 201
+
+    second = client.post("/api/events", json=payload, headers=headers)
+    assert second.status_code == 409
+    assert "DUP-01" in second.json()["detail"]
+
+
+def test_non_admin_cannot_create_event(client: TestClient, db_session: Session) -> None:
+    user = create_user(db_session)
+    response = client.post("/api/events", json=event_payload(), headers=auth_headers_for(user))
+
+    assert response.status_code == 403
+    assert "detail" in response.json()
+
+
+def test_unauthenticated_cannot_create_event(client: TestClient) -> None:
+    response = client.post("/api/events", json=event_payload())
+
+    assert response.status_code == 401
+    assert "detail" in response.json()
+
+
+def test_create_event_invalid_fields_returns_422(
+    client: TestClient, db_session: Session
+) -> None:
+    admin = create_admin(db_session)
+    bad_payload = event_payload(category="invalid-cat", price="-10", seats_available=-1)
+
+    response = client.post("/api/events", json=bad_payload, headers=auth_headers_for(admin))
+
+    assert response.status_code == 422
+    assert "detail" in response.json()
