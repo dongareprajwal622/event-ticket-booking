@@ -49,10 +49,10 @@ class ConflictError(AppException):
 
 
 class UnprocessableError(AppException):
-    """422 Unprocessable Entity."""
+    """422 Unprocessable Content."""
 
     def __init__(self, detail: str) -> None:
-        super().__init__(status.HTTP_422_UNPROCESSABLE_ENTITY, detail)
+        super().__init__(status.HTTP_422_UNPROCESSABLE_CONTENT, detail)
 
 
 def _format_validation_error(exc: RequestValidationError) -> str:
@@ -77,7 +77,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         _request: Request, exc: RequestValidationError
     ) -> JSONResponse:
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content={"detail": _format_validation_error(exc)},
         )
 
