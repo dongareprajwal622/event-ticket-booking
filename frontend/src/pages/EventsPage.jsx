@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { eventsApi } from "../api/client";
+import BookingDialog from "../components/BookingDialog";
 import EventCard from "../components/EventCard";
 import SearchFilterBar from "../components/SearchFilterBar";
+import { useToast } from "../hooks/useToast";
 
 const EMPTY_FILTERS = {
   name: "",
@@ -19,7 +21,10 @@ export default function EventsPage() {
   const [isSearching, setIsSearching] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [, setSelectedEvent] = useState(null);
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [bookingLoading, setBookingLoading] = useState(false);
+  const [bookingError, setBookingError] = useState("");
+  const { addToast } = useToast();
 
   const loadUpcoming = useCallback(async () => {
     setLoading(true);
@@ -62,6 +67,31 @@ export default function EventsPage() {
   async function handleReset() {
     setFilters(EMPTY_FILTERS);
     await loadUpcoming();
+  }
+
+  function handleOpenBooking(event) {
+    setBookingError("");
+    setSelectedEvent(event);
+  }
+
+  async function handleConfirmBooking(eventId, tickets) {
+    setBookingLoading(true);
+    setBookingError("");
+    try {
+      const booking = await eventsApi.book(eventId, tickets);
+      setEvents((prev) =>
+        prev.map((ev) => (ev.id === eventId ? booking.event : ev))
+      );
+      setSelectedEvent(null);
+      addToast(
+        `Booked ${tickets} ticket${tickets > 1 ? "s" : ""} for ${booking.event.name}!`,
+        "success"
+      );
+    } catch (err) {
+      setBookingError(err.message || "Unable to complete booking.");
+    } finally {
+      setBookingLoading(false);
+    }
   }
 
   return (
@@ -127,10 +157,18 @@ export default function EventsPage() {
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
-            <EventCard key={event.id} event={event} onBook={setSelectedEvent} />
+            <EventCard key={event.id} event={event} onBook={handleOpenBooking} />
           ))}
         </div>
       )}
+
+      <BookingDialog
+        event={selectedEvent}
+        loading={bookingLoading}
+        error={bookingError}
+        onClose={() => setSelectedEvent(null)}
+        onConfirm={handleConfirmBooking}
+      />
     </div>
   );
 }
