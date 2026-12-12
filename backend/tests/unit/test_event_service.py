@@ -62,6 +62,34 @@ class FakeEventRepository:
             key=lambda e: e.starts_at,
         )
 
+    def search(
+        self,
+        *,
+        name: str | None = None,
+        venue: str | None = None,
+        category: str | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
+        min_price: Decimal | None = None,
+        max_price: Decimal | None = None,
+    ) -> list[FakeEvent]:
+        results = list(self._events)
+        if name:
+            results = [e for e in results if name.lower() in e.name.lower()]
+        if venue:
+            results = [e for e in results if venue.lower() in e.venue.lower()]
+        if category:
+            results = [e for e in results if e.category == category]
+        if date_from:
+            results = [e for e in results if e.starts_at >= date_from]
+        if date_to:
+            results = [e for e in results if e.starts_at <= date_to]
+        if min_price is not None:
+            results = [e for e in results if e.price >= min_price]
+        if max_price is not None:
+            results = [e for e in results if e.price <= max_price]
+        return sorted(results, key=lambda e: e.starts_at)
+
 
 def test_create_event_succeeds() -> None:
     repo = FakeEventRepository()
@@ -144,4 +172,37 @@ def test_list_upcoming_events_filters_past_and_orders_ascending() -> None:
 
     upcoming = service.list_upcoming(now=now)
     assert [e.code for e in upcoming] == ["SOON-1", "LATER-2"]
+
+
+def test_search_events_combines_filters() -> None:
+    repo = FakeEventRepository()
+    service = EventService(repo)
+    now = datetime.now(UTC)
+    service.create_event(
+        code="C1",
+        name="Indie Rock Night",
+        venue="Blue Arena",
+        category="concert",
+        starts_at=now + timedelta(days=3),
+        price=Decimal("40.00"),
+        seats_available=50,
+    )
+    service.create_event(
+        code="C2",
+        name="Indie Jazz Night",
+        venue="City Theatre",
+        category="concert",
+        starts_at=now + timedelta(days=6),
+        price=Decimal("80.00"),
+        seats_available=50,
+    )
+
+    found = service.search_events(
+        name="indie",
+        venue="blue",
+        category="concert",
+        min_price=Decimal("30.00"),
+        max_price=Decimal("50.00"),
+    )
+    assert [e.code for e in found] == ["C1"]
 

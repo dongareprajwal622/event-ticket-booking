@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -87,4 +88,70 @@ def test_list_events_returns_upcoming_ordered_by_date(
     assert response.status_code == 200
     codes = [item["code"] for item in response.json()]
     assert codes == ["NEAR", "FAR"]
+
+
+def test_search_events_with_combinable_filters(
+    client: TestClient, db_session: Session
+) -> None:
+    user = create_user(db_session)
+    now = datetime.now(UTC)
+    create_event(
+        db_session,
+        code="MATCH-1",
+        name="Summer Rock Fest",
+        venue="Grand Stadium",
+        category="concert",
+        starts_at=now + timedelta(days=5),
+        price=Decimal("75.00"),
+    )
+    create_event(
+        db_session,
+        code="PRICE-OUT",
+        name="VIP Rock Fest",
+        venue="Grand Stadium",
+        category="concert",
+        starts_at=now + timedelta(days=6),
+        price=Decimal("250.00"),
+    )
+    create_event(
+        db_session,
+        code="CAT-OUT",
+        name="Rock Climbing Finals",
+        venue="Grand Stadium",
+        category="sports",
+        starts_at=now + timedelta(days=5),
+        price=Decimal("75.00"),
+    )
+
+    response = client.get(
+        "/api/events/search",
+        params={
+            "name": "rock",
+            "venue": "stadium",
+            "category": "concert",
+            "date_from": (now + timedelta(days=4)).isoformat(),
+            "date_to": (now + timedelta(days=7)).isoformat(),
+            "min_price": "50",
+            "max_price": "100",
+        },
+        headers=auth_headers_for(user),
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert [item["code"] for item in data] == ["MATCH-1"]
+
+
+def test_search_events_without_filters_returns_all_ordered(
+    client: TestClient, db_session: Session
+) -> None:
+    user = create_user(db_session)
+    now = datetime.now(UTC)
+    create_event(db_session, code="E2", starts_at=now + timedelta(days=4))
+    create_event(db_session, code="E1", starts_at=now + timedelta(days=2))
+
+    response = client.get("/api/events/search", headers=auth_headers_for(user))
+
+    assert response.status_code == 200
+    assert [item["code"] for item in response.json()] == ["E1", "E2"]
 
