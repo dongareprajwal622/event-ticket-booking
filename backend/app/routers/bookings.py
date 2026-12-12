@@ -17,3 +17,14 @@ def list_my_bookings(
     bookings = booking_service.list_my_bookings(user_id=current_user.id)
     return [BookingResponse.model_validate(b) for b in bookings]
 
+
+@router.post("/{booking_id}/cancel", response_model=BookingResponse)
+def cancel_booking(
+    booking_id: int,
+    current_user: User = Depends(get_current_user),
+    booking_service: BookingService = Depends(get_booking_service),
+) -> BookingResponse:
+    """Cancel a confirmed booking owned by the authenticated user."""
+    booking = booking_service.cancel_booking(booking_id=booking_id, user_id=current_user.id)
+    return BookingResponse.model_validate(booking)
+

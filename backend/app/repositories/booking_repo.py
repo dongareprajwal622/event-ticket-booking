@@ -73,3 +73,41 @@ class SQLAlchemyBookingRepository:
         )
         return list(self._db.scalars(stmt).all())
 
+    def get_by_id(self, booking_id: int) -> Booking | None:
+        stmt = (
+            select(Booking)
+            .options(joinedload(Booking.event))
+            .where(Booking.id == booking_id)
+        )
+        return self._db.scalar(stmt)
+
+    def cancel_booking_atomic(self, booking_id: int) -> Booking | None:
+        self._begin_sqlite_write_tx()
+        booking = self.get_by_id(booking_id)
+        if booking is None:
+            self._db.rollback()
+            return None
+
+        event_id = booking.event_id
+        tickets = booking.tickets
+
+        cancel_stmt = (
+            update(Booking)
+            .where(Booking.id == booking_id, Booking.status == BookingStatus.CONFIRMED.value)
+            .values(status=BookingStatus.CANCELLED.value)
+        )
+        result = self._db.execute(cancel_stmt)
+        if result.rowcount == 0:
+            self._db.rollback()
+            return None
+
+        restore_stmt = (
+            update(Event)
+            .where(Event.id == event_id)
+            .values(seats_available=Event.seats_available + tickets)
+        )
+        self._db.execute(restore_stmt)
+        self._db.commit()
+        self._db.expire_all()
+        return self.get_by_id(booking_id)
+

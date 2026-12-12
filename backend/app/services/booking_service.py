@@ -1,8 +1,8 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from app.core.exceptions import BadRequestError, ConflictError, NotFoundError
-from app.models.booking import Booking
+from app.core.exceptions import BadRequestError, ConflictError, ForbiddenError, NotFoundError
+from app.models.booking import Booking, BookingStatus
 from app.repositories.interfaces import BookingRepositoryProtocol
 
 
@@ -48,4 +48,32 @@ class BookingService:
     def list_my_bookings(self, *, user_id: int) -> list[Booking]:
         """Return bookings belonging to the given user ordered newest first."""
         return self._booking_repo.list_by_user(user_id)
+
+    def cancel_booking(
+        self,
+        *,
+        booking_id: int,
+        user_id: int,
+        now: datetime | None = None,
+    ) -> Booking:
+        """Cancel a confirmed booking owned by the user before the event starts."""
+        reference_time = now or datetime.now(UTC)
+        booking = self._booking_repo.get_by_id(booking_id)
+        if booking is None:
+            raise NotFoundError(f"Booking {booking_id} not found")
+
+        if booking.user_id != user_id:
+            raise ForbiddenError("You can only cancel your own bookings")
+
+        if booking.status != BookingStatus.CONFIRMED.value:
+            raise ConflictError("Booking is already cancelled")
+
+        if booking.event.starts_at <= reference_time:
+            raise BadRequestError("Cannot cancel a booking after the event has started")
+
+        cancelled = self._booking_repo.cancel_booking_atomic(booking_id)
+        if cancelled is None:
+            raise ConflictError("Booking is already cancelled")
+
+        return cancelled
 
