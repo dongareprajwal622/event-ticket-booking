@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { AlertCircle, CalendarClock, MapPin, Ticket } from "lucide-react";
 import { formatDateTime, formatPrice } from "../utils/format";
+import { Button, Modal, Stepper } from "./ui";
 
 export default function BookingDialog({ event, loading, error, onClose, onConfirm }) {
   const [quantity, setQuantity] = useState("1");
@@ -33,86 +35,65 @@ export default function BookingDialog({ event, loading, error, onClose, onConfir
   }
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="booking-dialog-title"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+    <Modal
+      open={Boolean(event)}
+      onClose={onClose}
+      titleId="booking-dialog-title"
+      title={event.name}
+      subtitle={`${event.code} • ${event.venue}`}
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-        <div className="flex items-start justify-between gap-4">
+      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-canvas-border bg-canvas-light/80 px-4 py-3 text-xs text-txt-mutedLight dark:border-ink-700 dark:bg-ink-800/60 dark:text-txt-mutedDark">
+        <span className="inline-flex items-center gap-1.5">
+          <MapPin className="h-3.5 w-3.5 text-accent-indigo" aria-hidden="true" />
+          {event.venue}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <CalendarClock className="h-3.5 w-3.5 text-accent-violet" aria-hidden="true" />
+          {formatDateTime(event.starts_at)}
+        </span>
+      </div>
+
+      {activeError && (
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-2 rounded-2xl border border-tone-rose/30 bg-tone-rose/10 px-4 py-3 text-sm text-tone-rose"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{activeError}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="mt-5 space-y-5" noValidate>
+        <Stepper
+          id="booking-tickets-input"
+          label={`Number of tickets (max ${event.seats_available})`}
+          value={quantity}
+          min={1}
+          max={event.seats_available}
+          onChange={setQuantity}
+        />
+
+        <div className="flex items-center justify-between rounded-2xl border border-accent-indigo/25 bg-accent-indigo/10 px-4 py-3.5 dark:border-accent-violet/30 dark:bg-ink-800/80">
           <div>
-            <span className="font-mono text-xs font-medium text-brand-600">{event.code}</span>
-            <h2 id="booking-dialog-title" className="text-xl font-bold text-slate-900">
-              {event.name}
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              {event.venue} • {formatDateTime(event.starts_at)}
-            </p>
+            <span className="block text-xs font-medium text-txt-mutedLight dark:text-txt-mutedDark">
+              Total price ({formatPrice(event.price)} each)
+            </span>
+            <span className="font-display text-2xl font-extrabold text-txt-light dark:text-txt-dark">
+              {formatPrice(total)}
+            </span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-          >
-            ✕
-          </button>
+          <Ticket className="h-7 w-7 text-accent-pink" aria-hidden="true" />
         </div>
 
-        {activeError && (
-          <div
-            role="alert"
-            className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-          >
-            {activeError}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
-          <div>
-            <label
-              htmlFor="booking-tickets-input"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Number of tickets (max {event.seats_available})
-            </label>
-            <input
-              id="booking-tickets-input"
-              type="number"
-              min={1}
-              max={event.seats_available}
-              step={1}
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-              className="mt-1 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-            />
-          </div>
-
-          <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3">
-            <span className="text-sm font-medium text-slate-600">Total price</span>
-            <span className="text-lg font-bold text-slate-900">{formatPrice(total)}</span>
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
-            >
-              {loading ? "Booking..." : "Confirm booking"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex items-center justify-end gap-2.5 pt-1">
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" loading={loading}>
+            {loading ? "Booking..." : "Confirm booking"}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }
-
