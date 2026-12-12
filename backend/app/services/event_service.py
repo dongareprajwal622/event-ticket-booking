@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from app.core.exceptions import ConflictError
@@ -37,3 +37,9 @@ class EventService:
             price=price,
             seats_available=seats_available,
         )
+
+    def list_upcoming(self, *, now: datetime | None = None) -> list[Event]:
+        """Return upcoming events ordered chronologically."""
+        reference_time = now or datetime.now(UTC)
+        return self._event_repo.list_upcoming(now=reference_time)
+

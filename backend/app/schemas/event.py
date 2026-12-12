@@ -48,3 +48,4 @@ class EventResponse(BaseModel):
     starts_at: datetime
     price: Decimal
     seats_available: int
+

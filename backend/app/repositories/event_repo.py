@@ -44,3 +44,12 @@ class SQLAlchemyEventRepository:
         self._db.commit()
         self._db.refresh(event)
         return event
+
+    def list_upcoming(self, *, now: datetime) -> list[Event]:
+        stmt = (
+            select(Event)
+            .where(Event.starts_at > now)
+            .order_by(Event.starts_at.asc(), Event.id.asc())
+        )
+        return list(self._db.scalars(stmt).all())
+

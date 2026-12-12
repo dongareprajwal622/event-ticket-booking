@@ -58,3 +58,4 @@ def decode_access_token(token: str) -> dict[str, Any]:
         raise UnauthorizedError("Invalid authentication token payload")
 
     return payload
+

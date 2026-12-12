@@ -32,3 +32,4 @@ class Event(Base):
     starts_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True, nullable=False)
     price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     seats_available: Mapped[int] = mapped_column(Integer, nullable=False)
+
