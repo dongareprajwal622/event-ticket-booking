@@ -28,7 +28,7 @@ describe("PosterCard", () => {
     const img = screen.getByRole("img", { name: "Neon Horizon Festival" });
     expect(img).toHaveAttribute("src", baseEvent.image_url);
     expect(screen.getByText("$49.50")).toBeInTheDocument();
-    expect(screen.getByText(/few seats left/i)).toBeInTheDocument();
+    expect(screen.getByText(/few left/i)).toBeInTheDocument();
     expect(screen.getByText("Skyline Arena")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /neon horizon festival/i }));
@@ -39,7 +39,7 @@ describe("PosterCard", () => {
     render(<PosterCard event={{ ...baseEvent, seats_available: 0 }} onSelect={vi.fn()} />);
 
     expect(screen.getByText(/sold out/i)).toBeInTheDocument();
-    expect(screen.queryByText(/few seats left/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/few left/i)).not.toBeInTheDocument();
   });
 
   it("shows Started badge when event has already started", () => {

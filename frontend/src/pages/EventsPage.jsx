@@ -9,7 +9,6 @@ import PosterCard from "../components/PosterCard";
 import { Button, Card, Input, Skeleton } from "../components/ui";
 import { useDiscovery } from "../context/DiscoveryContext";
 import { useToast } from "../hooks/useToast";
-import { useMotionPrefs } from "../motion";
 
 const EMPTY_DRAWER = {
   venue: "",
@@ -32,10 +31,10 @@ export default function EventsPage() {
     selectedCategory,
     setSelectedCategory,
     showAllGrid,
+    setShowAllGrid,
     resetDiscovery,
   } = useDiscovery();
 
-  const { prefersReduced } = useMotionPrefs();
   const [drawerFilters, setDrawerFilters] = useState(EMPTY_DRAWER);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [events, setEvents] = useState([]);
@@ -93,7 +92,7 @@ export default function EventsPage() {
       setEvents((prev) => prev.map((ev) => (ev.id === eventId ? booking.event : ev)));
       setSelectedEvent(null);
       addToast(
-        `Locked in ${tickets} ticket${tickets > 1 ? "s" : ""} for ${booking.event.name}.`,
+        `Booked ${tickets} ticket${tickets > 1 ? "s" : ""} for ${booking.event.name}.`,
         "success"
       );
     } catch (err) {
@@ -111,21 +110,28 @@ export default function EventsPage() {
     ? CATEGORY_SECTIONS.find((c) => c.key === selectedCategory)?.label || "Events"
     : searchQuery.trim()
       ? `Results for "${searchQuery.trim()}"`
-      : "Everything on the calendar";
+      : "Recommended Events";
 
   return (
-    <div className="min-h-screen">
-      {!loading && !error && !isFilterMode && events.length > 0 && (
-        <HeroCarousel events={events} onBook={handleOpenDetail} />
+    <div className="min-h-screen pb-14">
+      {/* Loading or Hero Carousel */}
+      {loading ? (
+        <div className="mx-auto mt-6 max-w-site px-6">
+          <Skeleton className="h-[240px] w-full rounded-xl sm:h-[310px] md:h-[370px]" />
+        </div>
+      ) : (
+        !error &&
+        !isFilterMode &&
+        events.length > 0 && <HeroCarousel events={events} onBook={handleOpenDetail} />
       )}
 
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6">
-        {/* Toolbar for Filter mode / quick drawer trigger */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/15 pb-4 dark:border-bone/15">
+      <div className="mx-auto max-w-site space-y-10 px-6 pt-8">
+        {/* Toolbar with Filters trigger & Clear filters */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Button variant="secondary" size="sm" onClick={() => setDrawerOpen(true)}>
-              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-              Filters{hasDrawerFilters ? " • Active" : ""}
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+              Filters{hasDrawerFilters ? " (Active)" : ""}
             </Button>
             {isFilterMode && (
               <Button variant="ghost" size="sm" onClick={handleClearAll}>
@@ -134,8 +140,8 @@ export default function EventsPage() {
             )}
           </div>
           {!loading && (
-            <span className="font-mono text-xs uppercase tracking-wider text-muted">
-              {events.length} listing{events.length === 1 ? "" : "s"}
+            <span className="text-xs font-medium text-muted">
+              {events.length} event{events.length === 1 ? "" : "s"}
             </span>
           )}
         </div>
@@ -144,45 +150,47 @@ export default function EventsPage() {
         {error && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded border border-signal bg-signal/10 p-4 text-sm text-signal"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose/40 bg-rose/10 p-4 text-sm text-rose-hover"
           >
             <span>{error}</span>
-            <Button size="sm" variant="danger" onClick={loadEvents}>
+            <Button size="sm" variant="primary" onClick={loadEvents}>
               Retry
             </Button>
           </div>
         )}
 
-        {/* Loading skeleton posters */}
+        {/* Loading poster skeletons */}
         {loading ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <Skeleton key={n} className="aspect-[2/3] w-full" />
-            ))}
+          <div className="space-y-4">
+            <Skeleton className="h-8 w-56" />
+            <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-5">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <div key={n} className="space-y-2.5">
+                  <Skeleton className="aspect-[2/3] w-full rounded-lg" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              ))}
+            </div>
           </div>
         ) : events.length === 0 ? (
           <Card className="p-12 text-center">
-            <span className="font-mono text-xs uppercase tracking-widest text-signal">
-              0 matches
-            </span>
-            <h2 className="mt-2 font-display text-4xl uppercase text-ink dark:text-bone">
-              Nothing here yet. Try another night.
+            <h2 className="text-xl font-bold text-ink">
+              Nothing on for this search. Try another category.
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-              {isFilterMode
-                ? "Clear the active filters to see every upcoming event in Pune."
-                : "New dates drop soon. Check back shortly."}
+              Clear your filters or explore another category to browse upcoming events.
             </p>
             {isFilterMode && (
-              <Button variant="signal" onClick={handleClearAll} className="mt-6">
+              <Button variant="primary" onClick={handleClearAll} className="mt-5">
                 Clear filters
               </Button>
             )}
           </Card>
         ) : isFilterMode ? (
           <section className="space-y-6">
-            <h1 className="text-2xl font-bold text-ink">{gridHeading}</h1>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            <h1 className="text-[28px] font-bold leading-tight text-ink">{gridHeading}</h1>
+            <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-5">
               {events.map((event) => (
                 <PosterCard key={event.id} event={event} onSelect={handleOpenDetail} />
               ))}
@@ -190,6 +198,13 @@ export default function EventsPage() {
           </section>
         ) : (
           <div className="space-y-10">
+            <EventRow
+              title="Recommended Events"
+              events={events.slice(0, 10)}
+              onSelectEvent={handleOpenDetail}
+              onSeeAll={() => setShowAllGrid(true)}
+            />
+
             {CATEGORY_SECTIONS.map(({ key, label }) => {
               const items = events.filter((e) => e.category === key);
               if (items.length === 0) return null;
@@ -216,30 +231,25 @@ export default function EventsPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: prefersReduced ? 0.1 : 0.2 }}
-            className="fixed inset-0 z-50 flex justify-end bg-ink/85"
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-50 flex justify-end bg-black/50"
           >
             <motion.aside
               aria-label="Filter events"
-              initial={prefersReduced ? { opacity: 0 } : { x: "100%" }}
-              animate={prefersReduced ? { opacity: 1 } : { x: 0 }}
-              exit={prefersReduced ? { opacity: 0 } : { x: "100%" }}
-              transition={{ type: "spring", stiffness: 140, damping: 24 }}
-              className="flex h-full w-full max-w-sm flex-col justify-between border-l-2 border-ink bg-bone p-6 text-ink will-change-transform dark:border-bone dark:bg-ink dark:text-bone"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.2 }}
+              className="flex h-full w-full max-w-sm flex-col justify-between border-l border-border bg-surface p-6 text-ink shadow-xl"
             >
               <div>
-                <div className="flex items-center justify-between border-b border-ink/20 pb-4 dark:border-bone/20">
-                  <div>
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-signal">
-                      Refine calendar
-                    </span>
-                    <h2 className="font-display text-3xl uppercase">Filters</h2>
-                  </div>
+                <div className="flex items-center justify-between border-b border-border pb-4">
+                  <h2 className="text-lg font-bold text-ink">Filters</h2>
                   <button
                     type="button"
                     onClick={() => setDrawerOpen(false)}
                     aria-label="Close filters"
-                    className="rounded border border-ink/20 p-1.5 text-muted transition-colors hover:border-signal hover:text-signal dark:border-bone/20"
+                    className="rounded-md p-1.5 text-muted transition-colors hover:bg-page hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -252,7 +262,7 @@ export default function EventsPage() {
                     type="text"
                     value={drawerFilters.venue}
                     onChange={(e) => updateDrawerField("venue", e.target.value)}
-                    placeholder="Any room or arena"
+                    placeholder="Any venue"
                   />
                   <Input
                     id="drawer-date-from"
@@ -293,11 +303,11 @@ export default function EventsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-ink/20 pt-4 dark:border-bone/20">
+              <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
                 <Button variant="secondary" onClick={handleClearAll}>
                   Clear filters
                 </Button>
-                <Button variant="signal" onClick={() => setDrawerOpen(false)}>
+                <Button variant="primary" onClick={() => setDrawerOpen(false)}>
                   Show results
                 </Button>
               </div>
