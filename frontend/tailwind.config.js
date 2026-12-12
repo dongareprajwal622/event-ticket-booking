@@ -7,6 +7,7 @@ export default {
       transparent: "transparent",
       current: "currentColor",
       ink: "#0E0E0E",
+      charcoal: "#1A1A1A",
       bone: "#F2EFE9",
       signal: "#FF5A1F",
       muted: "#8C8A85",
@@ -24,14 +25,15 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Anton", "Impact", "sans-serif"],
-        sans: ['"DM Sans"', "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ['"Anton"', "Impact", "sans-serif"],
+        body: ['"Inter"', "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ['"Inter"', "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
       fontSize: {
         "poster-clamp": [
-          "clamp(3.25rem, 11vw, 11.5rem)",
-          { lineHeight: "0.88", letterSpacing: "-0.02em" },
+          "clamp(4rem, 14vw, 13rem)",
+          { lineHeight: "0.86", letterSpacing: "-0.02em" },
         ],
       },
     },

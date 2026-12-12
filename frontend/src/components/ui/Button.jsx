@@ -2,9 +2,9 @@ import { Loader2 } from "lucide-react";
 
 const VARIANTS = {
   primary:
-    "border border-ink bg-ink text-bone hover:border-signal hover:bg-signal hover:text-ink dark:border-bone dark:bg-bone dark:text-ink dark:hover:border-signal dark:hover:bg-signal dark:hover:text-ink",
+    "border border-signal bg-signal text-ink hover:border-ink hover:bg-ink hover:text-bone dark:hover:border-bone dark:hover:bg-bone dark:hover:text-ink",
   signal:
-    "border border-signal bg-signal text-ink hover:bg-ink hover:text-bone dark:hover:bg-bone dark:hover:text-ink",
+    "border border-signal bg-signal text-ink hover:border-ink hover:bg-ink hover:text-bone dark:hover:border-bone dark:hover:bg-bone dark:hover:text-ink",
   secondary:
     "border border-ink/25 bg-bone text-ink hover:border-ink dark:border-bone/25 dark:bg-ink dark:text-bone dark:hover:border-bone",
   danger:

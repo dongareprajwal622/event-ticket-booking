@@ -3,8 +3,8 @@ import { createContext, useCallback, useEffect, useMemo, useState } from "react"
 export const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
-  // Stored strictly in memory state (no localStorage). Light paper is default; dark inverts to ink.
-  const [theme, setTheme] = useState("light");
+  // Stored strictly in memory state (no localStorage). Dark ink (#0E0E0E) is default.
+  const [theme, setTheme] = useState("dark");
 
   useEffect(() => {
     const root = document.documentElement;
