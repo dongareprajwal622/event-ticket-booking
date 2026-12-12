@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, Image as ImageIcon, Link as LinkIcon } from "lucide-react";
 import { CATEGORIES, CATEGORY_BANNER_GRADIENTS } from "../utils/format";
 import { Button, Input, Modal } from "./ui";
 
@@ -97,7 +96,7 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
     });
   }
 
-  const fallbackGradient = CATEGORY_BANNER_GRADIENTS[form.category] || "bg-brand-gradient";
+  const fallbackStyle = CATEGORY_BANNER_GRADIENTS[form.category] || "bg-ink text-paper";
 
   return (
     <Modal
@@ -105,16 +104,15 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
       onClose={onClose}
       titleId="admin-event-modal-title"
       title={event ? "Edit event" : "Create event"}
-      subtitle={event ? `Updating ${event.code}` : "Publish a new live event to the catalog"}
+      subtitle={event ? `Updating ${event.code}` : "Add a new event to the ledger"}
       maxWidth="max-w-2xl"
     >
       {activeError && (
         <div
           role="alert"
-          className="mt-4 flex items-start gap-2 rounded-2xl border border-tone-rose/30 bg-tone-rose/10 px-4 py-3 text-sm text-tone-rose"
+          className="mt-4 rounded border border-vermilion bg-vermilion/10 px-4 py-3 font-mono text-xs text-vermilion"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{activeError}</span>
+          {activeError}
         </div>
       )}
 
@@ -132,7 +130,7 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
           <div>
             <label
               htmlFor="ev-category"
-              className="block text-sm font-medium text-txt-light dark:text-txt-dark"
+              className="block font-mono text-xs uppercase tracking-wider text-muted"
             >
               Category
             </label>
@@ -140,7 +138,7 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
               id="ev-category"
               value={form.category}
               onChange={(e) => updateField("category", e.target.value)}
-              className="mt-1.5 block w-full rounded-2xl border border-canvas-border bg-canvas-card px-3.5 py-2.5 text-sm capitalize text-txt-light focus:border-accent-indigo focus:outline-none focus:ring-2 focus:ring-accent-indigo/25 dark:border-ink-700 dark:bg-ink-800/80 dark:text-txt-dark"
+              className="mt-1 block w-full rounded border border-ink/25 bg-paper px-3 py-2 text-sm capitalize text-ink focus:border-ink focus:outline-none dark:border-paper/25 dark:bg-ink dark:text-paper"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -206,7 +204,6 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
             <Input
               id="ev-image-url"
               label="Poster image URL (optional)"
-              icon={LinkIcon}
               type="url"
               value={form.image_url}
               onChange={(e) => updateField("image_url", e.target.value)}
@@ -217,10 +214,10 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
 
         {/* Live Poster Preview */}
         <div className="flex flex-col">
-          <span className="text-sm font-medium text-txt-light dark:text-txt-dark">
+          <span className="font-mono text-xs uppercase tracking-wider text-muted">
             Poster preview
           </span>
-          <div className="relative mt-1.5 aspect-[2/3] w-full overflow-hidden rounded-2xl border border-canvas-border bg-ink-900 dark:border-ink-700">
+          <div className="mt-1 aspect-[2/3] w-full overflow-hidden rounded border border-ink/25 bg-ink dark:border-paper/25">
             {isHttpUrl && !previewError ? (
               <img
                 src={trimmedUrl}
@@ -230,18 +227,17 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
               />
             ) : (
               <div
-                className={`flex h-full w-full flex-col items-center justify-center p-3 text-center text-txt-dark/80 ${fallbackGradient}`}
+                className={`flex h-full w-full items-center justify-center p-3 text-center ${fallbackStyle}`}
               >
-                <ImageIcon className="h-10 w-10 opacity-60" aria-hidden="true" />
-                <span className="mt-2 text-xs font-medium">
-                  {previewError ? "Could not load image" : "Category fallback"}
+                <span className="font-mono text-xs uppercase tracking-wider opacity-70">
+                  {previewError ? "Failed to load" : "Fallback poster"}
                 </span>
               </div>
             )}
           </div>
         </div>
 
-        <div className="flex justify-end gap-2.5 pt-1 sm:col-span-3">
+        <div className="flex justify-end gap-2.5 border-t border-ink/15 pt-4 dark:border-paper/15 sm:col-span-3">
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>

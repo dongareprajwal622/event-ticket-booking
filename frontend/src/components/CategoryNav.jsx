@@ -39,11 +39,10 @@ export default function CategoryNav({
                 type="button"
                 onClick={() => handleCategoryClick(value)}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative shrink-0 py-2.5 text-xs font-medium tracking-tight transition sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion ${
-                  isActive
+                className={`relative shrink-0 py-2.5 text-xs font-medium tracking-tight transition sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion ${isActive
                     ? "font-bold text-ink dark:text-paper"
                     : "text-muted hover:text-ink dark:hover:text-paper"
-                }`}
+                  }`}
               >
                 {label}
                 {isActive && (
@@ -58,10 +57,9 @@ export default function CategoryNav({
           <NavLink
             to="/bookings"
             className={({ isActive }) =>
-              `relative shrink-0 py-2.5 text-xs font-medium tracking-tight transition sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion ${
-                isActive
-                  ? "font-bold text-ink dark:text-paper"
-                  : "text-muted hover:text-ink dark:hover:text-paper"
+              `relative shrink-0 py-2.5 text-xs font-medium tracking-tight transition sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion ${isActive
+                ? "font-bold text-ink dark:text-paper"
+                : "text-muted hover:text-ink dark:hover:text-paper"
               }`
             }
           >
@@ -76,10 +74,9 @@ export default function CategoryNav({
             <NavLink
               to="/admin"
               className={({ isActive }) =>
-                `relative shrink-0 py-2.5 text-xs font-medium tracking-tight transition sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion ${
-                  isActive
-                    ? "font-bold text-ink dark:text-paper"
-                    : "text-muted hover:text-ink dark:hover:text-paper"
+                `relative shrink-0 py-2.5 text-xs font-medium tracking-tight transition sm:text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion ${isActive
+                  ? "font-bold text-ink dark:text-paper"
+                  : "text-muted hover:text-ink dark:hover:text-paper"
                 }`
               }
             >

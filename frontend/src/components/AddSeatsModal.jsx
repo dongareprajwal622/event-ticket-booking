@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { AlertCircle } from "lucide-react";
 import { Button, Input, Modal } from "./ui";
 
 export default function AddSeatsModal({ event, loading, error, onClose, onAdd }) {
@@ -40,10 +39,9 @@ export default function AddSeatsModal({ event, loading, error, onClose, onAdd })
       {activeError && (
         <div
           role="alert"
-          className="mt-4 flex items-start gap-2 rounded-2xl border border-tone-rose/30 bg-tone-rose/10 px-3.5 py-2.5 text-sm text-tone-rose"
+          className="mt-4 rounded border border-vermilion bg-vermilion/10 px-3.5 py-2.5 font-mono text-xs text-vermilion"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{activeError}</span>
+          {activeError}
         </div>
       )}
 
@@ -58,7 +56,7 @@ export default function AddSeatsModal({ event, loading, error, onClose, onAdd })
           onChange={(e) => setSeats(e.target.value)}
         />
 
-        <div className="flex justify-end gap-2.5">
+        <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>

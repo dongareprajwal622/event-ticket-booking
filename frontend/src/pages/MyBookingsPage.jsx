@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, Ticket } from "lucide-react";
 import { bookingsApi } from "../api/client";
 import BookingList from "../components/BookingList";
-import { Button, Card, Modal, Skeleton } from "../components/ui";
+import { Button, Card, HandUnderline, Modal, Skeleton } from "../components/ui";
 import { useToast } from "../hooks/useToast";
+import { Reveal } from "../motion";
 
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState([]);
@@ -46,7 +46,7 @@ export default function MyBookingsPage() {
       const updated = await bookingsApi.cancel(bookingId);
       setBookings((prev) => prev.map((b) => (b.id === bookingId ? updated : b)));
       setConfirmBooking(null);
-      addToast("Booking cancelled and seats returned.", "success");
+      addToast("Booking cancelled. Your seats are back in the pool.", "success");
     } catch (err) {
       addToast(err.message || "Unable to cancel booking.", "error");
     } finally {
@@ -55,21 +55,27 @@ export default function MyBookingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="space-y-1">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-txt-light dark:text-txt-dark sm:text-3xl">
-          My Bookings
-        </h1>
-        <p className="text-sm text-txt-mutedLight dark:text-txt-mutedDark">
-          Your digital event passes. Cancel upcoming confirmed reservations anytime before doors
-          open.
+    <div className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6">
+      <div className="border-b border-ink/15 pb-5 dark:border-paper/15">
+        <span className="font-mono text-xs uppercase tracking-[0.2em] text-vermilion">
+          Your stubs
+        </span>
+        <Reveal
+          text="My Bookings"
+          as="h1"
+          className="mt-1 font-display text-3xl font-black tracking-tight sm:text-5xl"
+        />
+        <HandUnderline className="mt-1 max-w-[140px]" />
+        <p className="mt-2 text-sm text-muted">
+          Keep your stubs handy at the door. Upcoming confirmed passes can be cancelled before start
+          time.
         </p>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-tone-rose/30 bg-tone-rose/10 p-4 text-sm text-tone-rose"
+          className="flex items-center justify-between gap-3 rounded border border-vermilion bg-vermilion/10 p-4 text-sm text-vermilion"
         >
           <span>{error}</span>
           <Button size="sm" variant="danger" onClick={loadBookings}>
@@ -85,21 +91,21 @@ export default function MyBookingsPage() {
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <Card className="flex flex-col items-center justify-center p-12 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-brand-gradient text-txt-dark shadow-glow">
-            <Ticket className="h-8 w-8" aria-hidden="true" />
-          </div>
-          <h2 className="mt-4 font-display text-lg font-bold text-txt-light dark:text-txt-dark">
-            No bookings yet
+        <Card className="p-12 text-center">
+          <span className="font-mono text-xs uppercase tracking-widest text-vermilion">
+            Empty pocket
+          </span>
+          <h2 className="mt-2 font-display text-3xl font-black italic">
+            Nothing here yet. Try another night.
           </h2>
-          <p className="mt-1 max-w-sm text-sm text-txt-mutedLight dark:text-txt-mutedDark">
-            Browse upcoming events and reserve your first tickets.
+          <p className="mt-2 text-sm text-muted">
+            Grab tickets for a concert, match, or play in Pune to see your stub here.
           </p>
           <Link
             to="/events"
-            className="mt-5 inline-flex items-center justify-center rounded-2xl bg-brand-gradient px-5 py-2.5 text-sm font-semibold text-txt-dark shadow-glow transition hover:bg-brand-gradient-hover"
+            className="mt-6 inline-flex items-center justify-center rounded border border-ink bg-ink px-5 py-2.5 text-sm font-medium text-paper transition hover:border-vermilion hover:bg-vermilion dark:border-paper dark:bg-paper dark:text-ink"
           >
-            Browse events
+            See what&apos;s on →
           </Link>
         </Card>
       ) : (
@@ -110,34 +116,28 @@ export default function MyBookingsPage() {
         />
       )}
 
+      {/* Confirmation sheet */}
       <Modal
         open={Boolean(confirmBooking)}
         onClose={() => setConfirmBooking(null)}
         titleId="cancel-confirm-title"
-        title="Cancel this booking?"
+        title="Release these seats?"
         subtitle={confirmBooking?.event?.name}
         maxWidth="max-w-sm"
       >
-        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-tone-amber/30 bg-tone-amber/10 p-3.5 text-sm text-txt-light dark:text-txt-dark">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-tone-amber" aria-hidden="true" />
-          <p>
-            This will cancel your reservation for{" "}
-            <strong>
-              {confirmBooking?.tickets} ticket{confirmBooking?.tickets > 1 ? "s" : ""}
-            </strong>{" "}
-            and release the seats immediately.
-          </p>
-        </div>
+        <p className="mt-4 text-sm text-ink dark:text-paper">
+          Cancelling voids your stub for{" "}
+          <strong className="font-mono">
+            {confirmBooking?.tickets} ticket{confirmBooking?.tickets > 1 ? "s" : ""}
+          </strong>{" "}
+          and returns the seats immediately.
+        </p>
 
-        <div className="mt-5 flex justify-end gap-2.5">
+        <div className="mt-6 flex justify-end gap-2.5">
           <Button variant="secondary" onClick={() => setConfirmBooking(null)}>
-            Keep booking
+            Keep stub
           </Button>
-          <Button
-            variant="danger"
-            loading={Boolean(cancellingId)}
-            onClick={handleConfirmCancel}
-          >
+          <Button variant="danger" loading={Boolean(cancellingId)} onClick={handleConfirmCancel}>
             Yes, cancel booking
           </Button>
         </div>

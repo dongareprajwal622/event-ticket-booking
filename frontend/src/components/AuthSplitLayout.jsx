@@ -1,62 +1,42 @@
-import { ShieldCheck, Sparkles, Ticket, Zap } from "lucide-react";
-
-const FEATURES = [
-  {
-    Icon: Zap,
-    title: "Instant atomic reservations",
-    desc: "Real-time seat locking guarantees your tickets the second you confirm.",
-  },
-  {
-    Icon: Ticket,
-    title: "Smart digital passes",
-    desc: "Manage every upcoming show and cancel before doors open with one tap.",
-  },
-  {
-    Icon: ShieldCheck,
-    title: "Verified venues & transparent pricing",
-    desc: "Zero hidden surprises—see live remaining seats before you book.",
-  },
-];
-
 export default function AuthSplitLayout({ children }) {
   return (
-    <div className="mx-auto grid min-h-[calc(100vh-4.5rem)] max-w-6xl grid-cols-1 items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-2 lg:py-12">
-      {/* Left Brand Panel (hidden on mobile) */}
-      <div className="hidden flex-col justify-between rounded-3xl bg-brand-gradient p-10 text-txt-dark shadow-glow-lg lg:flex lg:min-h-[560px]">
-        <div className="space-y-4">
-          <span className="inline-flex items-center gap-2 rounded-pill bg-ink-950/25 px-3.5 py-1 text-xs font-semibold backdrop-blur-sm">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            TicketPulse Live
-          </span>
-          <h2 className="font-display text-4xl font-extrabold leading-tight tracking-tight">
-            Live moments start with a single ticket.
+    <div className="mx-auto grid min-h-[calc(100vh-4.5rem)] max-w-7xl grid-cols-1 items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12">
+      {/* Full-bleed poster-style editorial left panel */}
+      <div className="hidden flex-col justify-between border border-ink bg-ink p-10 text-paper dark:border-paper/30 lg:col-span-6 lg:flex lg:min-h-[560px]">
+        <div className="flex items-center justify-between font-mono text-xs uppercase tracking-widest text-paper/70">
+          <span>Pune • Live Box Office</span>
+          <span className="text-vermilion">No. 01</span>
+        </div>
+
+        <div className="my-8 space-y-5">
+          <h2 className="font-display text-5xl font-black leading-[0.95] tracking-tight xl:text-6xl">
+            Doors open at <span className="italic font-semibold text-vermilion">eight.</span> Don&apos;t
+            queue outside.
           </h2>
-          <p className="text-sm text-txt-dark/85">
-            Concerts, conferences, stadium rivalries, and theatre premieres—curated in one place.
+          <p className="max-w-md text-sm leading-relaxed text-paper/75">
+            From Koregaon Park jazz rooms to Balewadi stadium floodlights — hold your seats before
+            the last stamp hits the poster.
           </p>
         </div>
 
-        <ul className="space-y-4">
-          {FEATURES.map(({ Icon, title, desc }) => (
-            <li
-              key={title}
-              className="flex items-start gap-3.5 rounded-2xl bg-ink-950/20 p-3.5 backdrop-blur-sm"
-            >
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-txt-dark/15">
-                <Icon className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="font-display text-sm font-bold">{title}</p>
-                <p className="mt-0.5 text-xs text-txt-dark/80">{desc}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="grid grid-cols-3 gap-4 border-t border-paper/20 pt-5 font-mono text-[11px] uppercase tracking-wider text-paper/80">
+          <div>
+            <span className="block text-vermilion">01</span>
+            <span>Atomic holds</span>
+          </div>
+          <div>
+            <span className="block text-vermilion">02</span>
+            <span>Door-ready stubs</span>
+          </div>
+          <div>
+            <span className="block text-vermilion">03</span>
+            <span>Cancel anytime</span>
+          </div>
+        </div>
       </div>
 
-      {/* Right Form Column */}
-      <div className="flex items-center justify-center">{children}</div>
+      {/* Right form column */}
+      <div className="flex items-center justify-center lg:col-span-6">{children}</div>
     </div>
   );
 }
-
