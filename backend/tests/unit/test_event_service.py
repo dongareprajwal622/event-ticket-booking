@@ -23,6 +23,7 @@ class FakeEvent:
 class FakeEventRepository:
     def __init__(self) -> None:
         self._events: list[FakeEvent] = []
+        self._confirmed_booking_event_ids: set[int] = set()
         self._next_id = 1
 
     def get_by_id(self, event_id: int) -> FakeEvent | None:
@@ -111,6 +112,12 @@ class FakeEventRepository:
         event.price = price
         event.seats_available = seats_available
         return event
+
+    def has_confirmed_bookings(self, event_id: int) -> bool:
+        return event_id in self._confirmed_booking_event_ids
+
+    def delete(self, event: FakeEvent) -> None:
+        self._events = [e for e in self._events if e.id != event.id]
 
 
 def test_create_event_succeeds() -> None:
@@ -308,4 +315,47 @@ def test_update_missing_event_raises_not_found() -> None:
             price=Decimal("10.00"),
             seats_available=5,
         )
+
+
+def test_delete_event_succeeds_without_confirmed_bookings() -> None:
+    repo = FakeEventRepository()
+    service = EventService(repo)
+    created = service.create_event(
+        code="DEL-1",
+        name="Delete Me",
+        venue="V",
+        category="concert",
+        starts_at=datetime.now(UTC) + timedelta(days=2),
+        price=Decimal("10.00"),
+        seats_available=5,
+    )
+
+    service.delete_event(created.id)
+    assert repo.get_by_id(created.id) is None
+
+
+def test_delete_event_with_confirmed_bookings_raises_conflict() -> None:
+    repo = FakeEventRepository()
+    service = EventService(repo)
+    created = service.create_event(
+        code="DEL-2",
+        name="Busy Event",
+        venue="V",
+        category="concert",
+        starts_at=datetime.now(UTC) + timedelta(days=2),
+        price=Decimal("10.00"),
+        seats_available=5,
+    )
+    repo._confirmed_booking_event_ids.add(created.id)
+
+    with pytest.raises(ConflictError, match="confirmed bookings"):
+        service.delete_event(created.id)
+
+
+def test_delete_missing_event_raises_not_found() -> None:
+    repo = FakeEventRepository()
+    service = EventService(repo)
+
+    with pytest.raises(NotFoundError):
+        service.delete_event(999)
 

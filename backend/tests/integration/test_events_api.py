@@ -4,6 +4,7 @@ from decimal import Decimal
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.models.booking import Booking, BookingStatus
 from tests.factories import (
     auth_headers_for,
     create_admin,
@@ -214,5 +215,64 @@ def test_non_admin_cannot_update_event(client: TestClient, db_session: Session) 
         headers=auth_headers_for(user),
     )
 
+    assert response.status_code == 403
+
+
+def test_admin_can_delete_event_without_confirmed_bookings(
+    client: TestClient, db_session: Session
+) -> None:
+    admin = create_admin(db_session)
+    user = create_user(db_session)
+    event = create_event(db_session, code="DEL-OK")
+    cancelled_booking = Booking(
+        user_id=user.id,
+        event_id=event.id,
+        tickets=2,
+        total_price=Decimal("100.00"),
+        booked_at=datetime.now(UTC),
+        status=BookingStatus.CANCELLED.value,
+    )
+    db_session.add(cancelled_booking)
+    db_session.commit()
+
+    response = client.delete(f"/api/events/{event.id}", headers=auth_headers_for(admin))
+
+    assert response.status_code == 204
+    assert client.get("/api/events", headers=auth_headers_for(admin)).json() == []
+
+
+def test_delete_event_with_confirmed_booking_returns_409(
+    client: TestClient, db_session: Session
+) -> None:
+    admin = create_admin(db_session)
+    user = create_user(db_session)
+    event = create_event(db_session, code="DEL-BLOCK")
+    confirmed_booking = Booking(
+        user_id=user.id,
+        event_id=event.id,
+        tickets=1,
+        total_price=Decimal("50.00"),
+        booked_at=datetime.now(UTC),
+        status=BookingStatus.CONFIRMED.value,
+    )
+    db_session.add(confirmed_booking)
+    db_session.commit()
+
+    response = client.delete(f"/api/events/{event.id}", headers=auth_headers_for(admin))
+
+    assert response.status_code == 409
+    assert "confirmed" in response.json()["detail"].lower()
+
+
+def test_delete_missing_event_returns_404(client: TestClient, db_session: Session) -> None:
+    admin = create_admin(db_session)
+    response = client.delete("/api/events/9999", headers=auth_headers_for(admin))
+    assert response.status_code == 404
+
+
+def test_non_admin_cannot_delete_event(client: TestClient, db_session: Session) -> None:
+    user = create_user(db_session)
+    event = create_event(db_session, code="DEL-403")
+    response = client.delete(f"/api/events/{event.id}", headers=auth_headers_for(user))
     assert response.status_code == 403
 
