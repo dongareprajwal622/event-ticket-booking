@@ -107,3 +107,31 @@ def test_book_requires_authentication(client: TestClient, db_session: Session) -
     response = client.post(f"/api/events/{event.id}/book", json={"tickets": 1})
     assert response.status_code == 401
 
+
+def test_my_bookings_returns_only_authenticated_users_bookings(
+    client: TestClient, db_session: Session
+) -> None:
+    alice = create_user(db_session, email="alice@example.com")
+    bob = create_user(db_session, email="bob@example.com")
+    event = create_event(db_session, code="ME-1", seats_available=20)
+
+    alice_headers = auth_headers_for(alice)
+    bob_headers = auth_headers_for(bob)
+    client.post(f"/api/events/{event.id}/book", json={"tickets": 2}, headers=alice_headers)
+    client.post(f"/api/events/{event.id}/book", json={"tickets": 4}, headers=bob_headers)
+    client.post(f"/api/events/{event.id}/book", json={"tickets": 1}, headers=alice_headers)
+
+    response = client.get("/api/bookings/me", headers=alice_headers)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 2
+    assert all(item["user_id"] == alice.id for item in data)
+    assert [item["tickets"] for item in data] == [1, 2]
+    assert data[0]["event"]["code"] == "ME-1"
+
+
+def test_my_bookings_requires_auth(client: TestClient) -> None:
+    response = client.get("/api/bookings/me")
+    assert response.status_code == 401
+

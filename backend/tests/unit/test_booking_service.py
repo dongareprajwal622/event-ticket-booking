@@ -68,6 +68,13 @@ class FakeBookingRepository:
         self.bookings.append(booking)
         return booking
 
+    def list_by_user(self, user_id: int) -> list[FakeBooking]:
+        return sorted(
+            [b for b in self.bookings if b.user_id == user_id],
+            key=lambda b: (b.booked_at, b.id),
+            reverse=True,
+        )
+
 
 def _make_event(
     *,
@@ -134,4 +141,18 @@ def test_book_more_than_available_seats_raises_conflict_and_leaves_seats() -> No
         service.book_tickets(user_id=1, event_id=1, tickets=3)
 
     assert event.seats_available == 2
+
+
+def test_list_my_bookings_returns_only_user_bookings_newest_first() -> None:
+    now = datetime.now(UTC)
+    event = _make_event(seats_available=20)
+    repo = FakeBookingRepository([event])
+    service = BookingService(repo)
+
+    b1 = service.book_tickets(user_id=1, event_id=1, tickets=1, now=now)
+    service.book_tickets(user_id=2, event_id=1, tickets=2, now=now + timedelta(seconds=1))
+    b3 = service.book_tickets(user_id=1, event_id=1, tickets=3, now=now + timedelta(seconds=2))
+
+    mine = service.list_my_bookings(user_id=1)
+    assert [b.id for b in mine] == [b3.id, b1.id]
 
