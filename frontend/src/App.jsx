@@ -3,6 +3,7 @@ import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ToastContainer from "./components/ToastContainer";
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
 import AdminPage from "./pages/AdminPage";
 import EventsPage from "./pages/EventsPage";
@@ -13,9 +14,10 @@ import RegisterPage from "./pages/RegisterPage";
 export default function App() {
   return (
     <BrowserRouter>
-      <ToastProvider>
-        <AuthProvider>
-          <div className="min-h-screen bg-slate-50 text-slate-900">
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <div className="min-h-screen bg-canvas-light text-txt-light transition-colors duration-200 dark:bg-ink-950 dark:text-txt-dark">
             <Navbar />
             <main>
               <Routes>
@@ -52,6 +54,7 @@ export default function App() {
           </div>
         </AuthProvider>
       </ToastProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }
