@@ -115,3 +115,4 @@ export default function BookingDialog({ event, loading, error, onClose, onConfir
     </div>
   );
 }
+

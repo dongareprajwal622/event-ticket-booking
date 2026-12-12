@@ -85,3 +85,4 @@ describe("BookingList", () => {
     expect(onCancel).toHaveBeenCalledWith(101);
   });
 });
+

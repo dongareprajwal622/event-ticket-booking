@@ -65,3 +65,4 @@ describe("BookingDialog", () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 });
+
