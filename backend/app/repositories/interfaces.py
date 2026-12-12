@@ -1,5 +1,8 @@
+from datetime import datetime
+from decimal import Decimal
 from typing import Protocol
 
+from app.models.event import Event
 from app.models.user import User
 
 
@@ -11,3 +14,23 @@ class UserRepositoryProtocol(Protocol):
     def get_by_email(self, email: str) -> User | None: ...
 
     def create(self, *, name: str, email: str, password_hash: str, role: str) -> User: ...
+
+
+class EventRepositoryProtocol(Protocol):
+    """Persistence contract for Event entities."""
+
+    def get_by_id(self, event_id: int) -> Event | None: ...
+
+    def get_by_code(self, code: str) -> Event | None: ...
+
+    def create(
+        self,
+        *,
+        code: str,
+        name: str,
+        venue: str,
+        category: str,
+        starts_at: datetime,
+        price: Decimal,
+        seats_available: int,
+    ) -> Event: ...

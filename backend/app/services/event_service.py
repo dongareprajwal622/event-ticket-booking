@@ -1,0 +1,39 @@
+from datetime import datetime
+from decimal import Decimal
+
+from app.core.exceptions import ConflictError
+from app.models.event import Event
+from app.repositories.interfaces import EventRepositoryProtocol
+
+
+class EventService:
+    """Business logic for creating, querying, updating, and deleting events."""
+
+    def __init__(self, event_repo: EventRepositoryProtocol) -> None:
+        self._event_repo = event_repo
+
+    def create_event(
+        self,
+        *,
+        code: str,
+        name: str,
+        venue: str,
+        category: str,
+        starts_at: datetime,
+        price: Decimal,
+        seats_available: int,
+    ) -> Event:
+        """Create an event, rejecting duplicate codes with 409 Conflict."""
+        normalized_code = code.strip()
+        if self._event_repo.get_by_code(normalized_code) is not None:
+            raise ConflictError(f"Event with code '{normalized_code}' already exists")
+
+        return self._event_repo.create(
+            code=normalized_code,
+            name=name.strip(),
+            venue=venue.strip(),
+            category=category,
+            starts_at=starts_at,
+            price=price,
+            seats_available=seats_available,
+        )
