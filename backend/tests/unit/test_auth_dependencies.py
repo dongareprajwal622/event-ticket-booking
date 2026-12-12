@@ -71,3 +71,4 @@ def test_require_admin_rejects_standard_user_with_403() -> None:
 def test_require_admin_allows_admin_user() -> None:
     admin = FakeUser(id=2, name="Admin", email="a@example.com", password_hash="x", role="admin")
     assert require_admin(current_user=admin) is admin
+

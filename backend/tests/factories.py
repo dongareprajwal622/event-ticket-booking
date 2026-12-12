@@ -5,6 +5,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.core.security import create_access_token, hash_password
+from app.models.event import Event
 from app.models.user import User, UserRole
 
 
@@ -60,3 +61,31 @@ def event_payload(**overrides: Any) -> dict[str, Any]:
     }
     data.update(overrides)
     return data
+
+
+def create_event(
+    db: Session,
+    *,
+    code: str = "EVT-001",
+    name: str = "Sample Event",
+    venue: str = "Main Hall",
+    category: str = "concert",
+    starts_at: datetime | None = None,
+    price: Decimal = Decimal("50.00"),
+    seats_available: int = 50,
+) -> Event:
+    """Create and persist an Event record for tests."""
+    event = Event(
+        code=code,
+        name=name,
+        venue=venue,
+        category=category,
+        starts_at=starts_at or (datetime.now(UTC) + timedelta(days=5)),
+        price=price,
+        seats_available=seats_available,
+    )
+    db.add(event)
+    db.commit()
+    db.refresh(event)
+    return event
+

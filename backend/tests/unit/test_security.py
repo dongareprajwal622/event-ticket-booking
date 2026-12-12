@@ -44,3 +44,4 @@ def test_decode_expired_token_raises_unauthorized() -> None:
 def test_decode_invalid_token_raises_unauthorized() -> None:
     with pytest.raises(UnauthorizedError):
         decode_access_token("not.a.valid.jwt")
+

@@ -56,6 +56,12 @@ class FakeEventRepository:
         self._events.append(event)
         return event
 
+    def list_upcoming(self, *, now: datetime) -> list[FakeEvent]:
+        return sorted(
+            [e for e in self._events if e.starts_at > now],
+            key=lambda e: e.starts_at,
+        )
+
 
 def test_create_event_succeeds() -> None:
     repo = FakeEventRepository()
@@ -102,3 +108,40 @@ def test_create_event_duplicate_code_raises_conflict() -> None:
             price=Decimal("50.00"),
             seats_available=100,
         )
+
+
+def test_list_upcoming_events_filters_past_and_orders_ascending() -> None:
+    repo = FakeEventRepository()
+    service = EventService(repo)
+    now = datetime.now(UTC)
+    service.create_event(
+        code="PAST-1",
+        name="Past",
+        venue="V",
+        category="concert",
+        starts_at=now - timedelta(hours=1),
+        price=Decimal("10.00"),
+        seats_available=10,
+    )
+    service.create_event(
+        code="LATER-2",
+        name="Later",
+        venue="V",
+        category="concert",
+        starts_at=now + timedelta(days=5),
+        price=Decimal("10.00"),
+        seats_available=10,
+    )
+    service.create_event(
+        code="SOON-1",
+        name="Soon",
+        venue="V",
+        category="concert",
+        starts_at=now + timedelta(days=1),
+        price=Decimal("10.00"),
+        seats_available=10,
+    )
+
+    upcoming = service.list_upcoming(now=now)
+    assert [e.code for e in upcoming] == ["SOON-1", "LATER-2"]
+

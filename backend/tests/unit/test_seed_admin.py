@@ -26,3 +26,4 @@ def test_seed_admin_creates_admin_idempotently(db_session: Session) -> None:
         password="AdminPassword123!",
     )
     assert created_again is False
+

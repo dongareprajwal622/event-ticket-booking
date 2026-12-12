@@ -1,7 +1,15 @@
+from datetime import UTC, datetime, timedelta
+
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from tests.factories import auth_headers_for, create_admin, create_user, event_payload
+from tests.factories import (
+    auth_headers_for,
+    create_admin,
+    create_event,
+    create_user,
+    event_payload,
+)
 
 
 def test_admin_can_create_event(client: TestClient, db_session: Session) -> None:
@@ -58,3 +66,25 @@ def test_create_event_invalid_fields_returns_422(
 
     assert response.status_code == 422
     assert "detail" in response.json()
+
+
+def test_list_events_requires_auth(client: TestClient) -> None:
+    response = client.get("/api/events")
+    assert response.status_code == 401
+
+
+def test_list_events_returns_upcoming_ordered_by_date(
+    client: TestClient, db_session: Session
+) -> None:
+    user = create_user(db_session)
+    now = datetime.now(UTC)
+    create_event(db_session, code="PAST", starts_at=now - timedelta(days=1))
+    create_event(db_session, code="FAR", starts_at=now + timedelta(days=10))
+    create_event(db_session, code="NEAR", starts_at=now + timedelta(days=2))
+
+    response = client.get("/api/events", headers=auth_headers_for(user))
+
+    assert response.status_code == 200
+    codes = [item["code"] for item in response.json()]
+    assert codes == ["NEAR", "FAR"]
+
