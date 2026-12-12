@@ -18,19 +18,19 @@ export default function EventRow({ title, events, onSelectEvent, onSeeAll }) {
   }
 
   return (
-    <section className="space-y-4 border-t border-ink/15 pt-8 dark:border-paper/15">
+    <section className="space-y-4 border-t border-ink/15 pt-8 dark:border-bone/15">
       <div className="flex items-end justify-between gap-4">
         <Reveal
           text={title}
           as="h2"
-          className="font-display text-2xl font-black tracking-tight text-ink dark:text-paper sm:text-3xl"
+          className="font-display text-3xl uppercase tracking-tight text-ink dark:text-bone sm:text-4xl"
         />
         <div className="flex items-center gap-3">
           {onSeeAll && (
             <button
               type="button"
               onClick={onSeeAll}
-              className="font-mono text-xs font-bold uppercase tracking-wider text-vermilion underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-vermilion"
+              className="font-mono text-xs font-bold uppercase tracking-wider text-signal underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             >
               See all →
             </button>
@@ -40,7 +40,7 @@ export default function EventRow({ title, events, onSelectEvent, onSeeAll }) {
               type="button"
               onClick={() => scrollByDirection(-1)}
               aria-label={`Scroll ${title} left`}
-              className="inline-flex h-8 w-8 items-center justify-center rounded border border-ink/25 bg-paper text-ink transition hover:border-ink dark:border-paper/25 dark:bg-ink dark:text-paper"
+              className="inline-flex h-8 w-8 items-center justify-center rounded border border-ink/25 bg-bone text-ink transition-colors hover:border-signal hover:text-signal dark:border-bone/25 dark:bg-ink dark:text-bone"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -48,7 +48,7 @@ export default function EventRow({ title, events, onSelectEvent, onSeeAll }) {
               type="button"
               onClick={() => scrollByDirection(1)}
               aria-label={`Scroll ${title} right`}
-              className="inline-flex h-8 w-8 items-center justify-center rounded border border-ink/25 bg-paper text-ink transition hover:border-ink dark:border-paper/25 dark:bg-ink dark:text-paper"
+              className="inline-flex h-8 w-8 items-center justify-center rounded border border-ink/25 bg-bone text-ink transition-colors hover:border-signal hover:text-signal dark:border-bone/25 dark:bg-ink dark:text-bone"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
