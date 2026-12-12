@@ -1,11 +1,15 @@
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
+from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint, Integer, Numeric, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, UTCDateTime
+
+if TYPE_CHECKING:
+    from app.models.booking import Booking
 
 
 class EventCategory(StrEnum):
@@ -32,4 +36,10 @@ class Event(Base):
     starts_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True, nullable=False)
     price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     seats_available: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    bookings: Mapped[list["Booking"]] = relationship(
+        "Booking",
+        back_populates="event",
+        cascade="all, delete-orphan",
+    )
 

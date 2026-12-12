@@ -4,6 +4,7 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.models.booking import Booking, BookingStatus
 from app.models.event import Event
 
 
@@ -105,4 +106,16 @@ class SQLAlchemyEventRepository:
         self._db.commit()
         self._db.refresh(event)
         return event
+
+    def has_confirmed_bookings(self, event_id: int) -> bool:
+        stmt = (
+            select(Booking.id)
+            .where(Booking.event_id == event_id, Booking.status == BookingStatus.CONFIRMED.value)
+            .limit(1)
+        )
+        return self._db.scalar(stmt) is not None
+
+    def delete(self, event: Event) -> None:
+        self._db.delete(event)
+        self._db.commit()
 

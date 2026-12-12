@@ -96,3 +96,13 @@ def update_event(
     )
     return EventResponse.model_validate(event)
 
+
+@router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_event(
+    event_id: int,
+    _admin: User = Depends(require_admin),
+    event_service: EventService = Depends(get_event_service),
+) -> None:
+    """Delete an event if it has no confirmed bookings (admin only)."""
+    event_service.delete_event(event_id)
+

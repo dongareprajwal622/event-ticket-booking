@@ -98,3 +98,14 @@ class EventService:
             seats_available=seats_available,
         )
 
+    def delete_event(self, event_id: int) -> None:
+        """Delete an event unless it has confirmed bookings (409 Conflict)."""
+        event = self._event_repo.get_by_id(event_id)
+        if event is None:
+            raise NotFoundError(f"Event {event_id} not found")
+
+        if self._event_repo.has_confirmed_bookings(event_id):
+            raise ConflictError("Cannot delete event with confirmed bookings")
+
+        self._event_repo.delete(event)
+
