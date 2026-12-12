@@ -99,9 +99,9 @@ export default function AdminPage() {
 
   return (
     <div className="mx-auto max-w-site space-y-6 px-6 py-10">
-      <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-default pb-5 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-[28px] font-bold text-ink">Admin Console</h1>
+          <h1 className="text-[28px] font-bold text-primary">Admin Console</h1>
           <p className="mt-1 text-sm text-muted">
             Create, edit, delete events, and manage seat inventory.
           </p>
@@ -115,24 +115,24 @@ export default function AdminPage() {
           <span className="text-xs font-medium uppercase tracking-wider text-muted">
             Total events
           </span>
-          <p className="mt-1 text-2xl font-bold text-ink">{events.length}</p>
+          <p className="mt-1 text-2xl font-bold text-primary">{events.length}</p>
         </Card>
         <Card className="p-5">
           <span className="text-xs font-medium uppercase tracking-wider text-muted">Upcoming</span>
-          <p className="mt-1 text-2xl font-bold text-ink">{upcomingCount}</p>
+          <p className="mt-1 text-2xl font-bold text-primary">{upcomingCount}</p>
         </Card>
         <Card className="p-5">
           <span className="text-xs font-medium uppercase tracking-wider text-muted">
             Seats available
           </span>
-          <p className="mt-1 text-2xl font-bold text-ink">{totalSeats}</p>
+          <p className="mt-1 text-2xl font-bold text-primary">{totalSeats}</p>
         </Card>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-rose/40 bg-rose/10 p-4 text-sm text-rose-hover"
+          className="rounded-lg border border-accent bg-accent/10 p-4 text-sm font-medium text-accent-hover"
         >
           {error}
         </div>
@@ -142,15 +142,15 @@ export default function AdminPage() {
         <Skeleton className="h-64 w-full" />
       ) : events.length === 0 ? (
         <Card className="p-10 text-center">
-          <h2 className="text-xl font-bold text-ink">No events found</h2>
+          <h2 className="text-xl font-bold text-primary">No events found</h2>
           <p className="mt-1 text-sm text-muted">Create your first event to start selling.</p>
         </Card>
       ) : (
         <>
           <Card className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-border text-left text-sm">
-                <thead className="bg-page text-xs font-semibold uppercase tracking-wider text-muted">
+              <table className="min-w-full divide-y divide-default text-left text-sm">
+                <thead className="bg-surface-muted text-xs font-semibold uppercase tracking-wider text-muted">
                   <tr>
                     <th className="px-4 py-3">Code</th>
                     <th className="px-4 py-3">Event</th>
@@ -161,12 +161,12 @@ export default function AdminPage() {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border bg-surface">
+                <tbody className="divide-y divide-default bg-surface">
                   {events.map((event) => (
-                    <tr key={event.id} className="hover:bg-page/60">
+                    <tr key={event.id} className="hover:bg-surface-muted/70">
                       <td className="px-4 py-3 text-xs font-semibold text-muted">{event.code}</td>
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-ink">{event.name}</div>
+                        <div className="font-semibold text-primary">{event.name}</div>
                         <div className="text-xs text-muted">{event.venue}</div>
                       </td>
                       <td className="px-4 py-3">
@@ -177,11 +177,11 @@ export default function AdminPage() {
                       <td className="px-4 py-3 text-xs text-muted">
                         {formatDateTime(event.starts_at)}
                       </td>
-                      <td className="px-4 py-3 font-semibold text-ink">
+                      <td className="px-4 py-3 font-semibold text-primary">
                         {formatPrice(event.price)}
                       </td>
                       <td className="px-4 py-3">
-                        <Badge tone={event.seats_available === 0 ? "rose" : "ink"}>
+                        <Badge tone={event.seats_available === 0 ? "accent" : "ink"}>
                           {event.seats_available}
                         </Badge>
                       </td>
@@ -228,8 +228,8 @@ export default function AdminPage() {
               <Card key={event.id} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-xs font-semibold text-rose">{event.code}</span>
-                    <h2 className="text-base font-bold text-ink">{event.name}</h2>
+                    <span className="text-xs font-semibold text-accent">{event.code}</span>
+                    <h2 className="text-base font-bold text-primary">{event.name}</h2>
                     <p className="text-xs text-muted">
                       {event.venue} • {formatDateTime(event.starts_at)}
                     </p>
@@ -238,8 +238,8 @@ export default function AdminPage() {
                     {event.category}
                   </Badge>
                 </div>
-                <div className="flex items-center justify-between border-t border-border pt-3">
-                  <span className="text-sm font-semibold text-ink">
+                <div className="flex items-center justify-between border-t border-default pt-3">
+                  <span className="text-sm font-semibold text-primary">
                     {formatPrice(event.price)} • {event.seats_available} seats
                   </span>
                   <div className="flex gap-1.5">

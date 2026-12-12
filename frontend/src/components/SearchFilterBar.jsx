@@ -22,7 +22,7 @@ export default function SearchFilterBar({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 border-b border-default pb-3 sm:flex-row sm:items-center">
         <div className="flex-1">
           <Input
             id="filter-name"
@@ -58,18 +58,20 @@ export default function SearchFilterBar({
               placeholder="Any venue"
             />
             <div>
-              <label htmlFor="filter-category" className="block text-sm font-medium text-ink">
+              <label htmlFor="filter-category" className="block text-sm font-medium text-primary">
                 Category
               </label>
               <select
                 id="filter-category"
                 value={filters.category}
                 onChange={(e) => handleField("category", e.target.value)}
-                className="mt-1.5 block w-full rounded-md border border-border bg-surface px-3 py-2 text-sm capitalize text-ink focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/20"
+                className="mt-1.5 block w-full rounded-md border border-default bg-surface px-3 py-2 text-sm capitalize text-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               >
-                <option value="">All</option>
+                <option value="" className="bg-surface text-primary">
+                  All
+                </option>
                 {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
+                  <option key={cat} value={cat} className="bg-surface text-primary">
                     {cat}
                   </option>
                 ))}

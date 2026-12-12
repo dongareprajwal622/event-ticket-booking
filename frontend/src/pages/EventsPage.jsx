@@ -150,7 +150,7 @@ export default function EventsPage() {
         {error && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose/40 bg-rose/10 p-4 text-sm text-rose-hover"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-accent bg-accent/10 p-4 text-sm font-medium text-accent-hover"
           >
             <span>{error}</span>
             <Button size="sm" variant="primary" onClick={loadEvents}>
@@ -175,7 +175,7 @@ export default function EventsPage() {
           </div>
         ) : events.length === 0 ? (
           <Card className="p-12 text-center">
-            <h2 className="text-xl font-bold text-ink">
+            <h2 className="text-xl font-bold text-primary">
               Nothing on for this search. Try another category.
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted">
@@ -189,7 +189,7 @@ export default function EventsPage() {
           </Card>
         ) : isFilterMode ? (
           <section className="space-y-6">
-            <h1 className="text-[28px] font-bold leading-tight text-ink">{gridHeading}</h1>
+            <h1 className="text-[28px] font-bold leading-tight text-primary">{gridHeading}</h1>
             <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-5">
               {events.map((event) => (
                 <PosterCard key={event.id} event={event} onSelect={handleOpenDetail} />
@@ -248,13 +248,13 @@ export default function EventsPage() {
               className="relative z-10 flex h-full w-full max-w-sm flex-col justify-between border-l border-gray-200 bg-white p-6 text-gray-900 shadow-2xl dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
             >
               <div>
-                <div className="flex items-center justify-between border-b border-gray-200 pb-4 dark:border-neutral-700">
-                  <h2 className="text-lg font-bold text-gray-900 dark:text-white">Filters</h2>
+                <div className="flex items-center justify-between border-b border-default pb-4">
+                  <h2 className="text-lg font-bold text-primary">Filters</h2>
                   <button
                     type="button"
                     onClick={() => setDrawerOpen(false)}
                     aria-label="Close filters"
-                    className="rounded-md p-1.5 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose dark:text-gray-300 dark:hover:bg-neutral-800 dark:hover:text-white"
+                    className="rounded-md p-1.5 text-muted transition-colors hover:bg-surface-muted hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -308,7 +308,7 @@ export default function EventsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-gray-200 pt-4 dark:border-neutral-700">
+              <div className="flex items-center justify-between gap-3 border-t border-default pt-4">
                 <Button variant="secondary" onClick={handleClearAll}>
                   Clear filters
                 </Button>

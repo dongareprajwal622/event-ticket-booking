@@ -44,12 +44,12 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
       <Card className="p-8 shadow-sm">
         <div className="mb-6">
           <div className="mb-2 flex items-center gap-2">
-            <span className="inline-block h-3 w-3 rounded-sm bg-rose" aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-rose">
+            <span className="inline-block h-3 w-3 rounded-sm bg-accent" aria-hidden="true" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-accent">
               {isRegister ? "Create account" : "Welcome back"}
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-ink">
+          <h1 className="text-2xl font-bold text-primary">
             {isRegister ? "Create your TicketPulse account" : "Sign in to TicketPulse"}
           </h1>
           <p className="mt-1 text-sm text-muted">
@@ -62,7 +62,7 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
         {activeError && (
           <div
             role="alert"
-            className="mb-5 rounded-md border border-rose/40 bg-rose/10 px-4 py-3 text-sm font-medium text-rose-hover"
+            className="mb-5 rounded-lg border border-accent bg-accent/10 px-4 py-3 text-sm font-medium text-accent-hover"
           >
             {activeError}
           </div>
@@ -78,7 +78,7 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
               autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Aarav Kulkarni"
+              placeholder="Alex Mercer"
             />
           )}
 
@@ -107,7 +107,7 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide secret input" : "Reveal secret input"}
-                className="rounded p-1 text-muted transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                className="rounded p-1 text-muted transition-colors hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -129,18 +129,18 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
           </Button>
         </form>
 
-        <p className="mt-6 border-t border-border pt-5 text-center text-sm text-muted">
+        <p className="mt-6 border-t border-default pt-5 text-center text-sm text-muted">
           {isRegister ? (
             <>
               Already have an account?{" "}
-              <Link to="/login" className="font-semibold text-rose hover:text-rose-hover">
+              <Link to="/login" className="font-semibold text-accent hover:text-accent-hover">
                 Sign in
               </Link>
             </>
           ) : (
             <>
               New to TicketPulse?{" "}
-              <Link to="/register" className="font-semibold text-rose hover:text-rose-hover">
+              <Link to="/register" className="font-semibold text-accent hover:text-accent-hover">
                 Create an account
               </Link>
             </>

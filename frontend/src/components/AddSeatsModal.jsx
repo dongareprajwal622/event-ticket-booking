@@ -39,7 +39,7 @@ export default function AddSeatsModal({ event, loading, error, onClose, onAdd })
       {activeError && (
         <div
           role="alert"
-          className="mt-4 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-200"
+          className="mt-4 rounded-lg border border-accent bg-accent/10 px-3.5 py-2.5 text-sm font-medium text-accent-hover"
         >
           {activeError}
         </div>

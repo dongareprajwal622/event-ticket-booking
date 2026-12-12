@@ -19,12 +19,12 @@ export default function EventRow({ title, events, onSelectEvent, onSeeAll }) {
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-[28px] font-bold leading-tight text-ink">{title}</h2>
+        <h2 className="text-[28px] font-bold leading-tight text-primary">{title}</h2>
         {onSeeAll && (
           <button
             type="button"
             onClick={onSeeAll}
-            className="text-sm font-semibold text-rose transition-colors hover:text-rose-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+            className="text-sm font-semibold text-accent transition-colors hover:text-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             See all ›
           </button>
@@ -52,7 +52,7 @@ export default function EventRow({ title, events, onSelectEvent, onSeeAll }) {
               type="button"
               onClick={() => scrollByDirection(-1)}
               aria-label={`Scroll ${title} left`}
-              className="absolute -left-3 top-[38%] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface text-ink shadow-md transition-colors hover:bg-page focus:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:inline-flex"
+              className="absolute -left-3 top-[38%] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-default bg-surface text-primary shadow-md transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:inline-flex"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -60,7 +60,7 @@ export default function EventRow({ title, events, onSelectEvent, onSeeAll }) {
               type="button"
               onClick={() => scrollByDirection(1)}
               aria-label={`Scroll ${title} right`}
-              className="absolute -right-3 top-[38%] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface text-ink shadow-md transition-colors hover:bg-page focus:outline-none focus-visible:ring-2 focus-visible:ring-rose lg:inline-flex"
+              className="absolute -right-3 top-[38%] hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-default bg-surface text-primary shadow-md transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:inline-flex"
             >
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>

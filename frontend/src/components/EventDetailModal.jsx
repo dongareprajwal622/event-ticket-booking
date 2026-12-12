@@ -63,7 +63,7 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
   const activeError = validationError || error;
 
   const fallbackStyle = event
-    ? CATEGORY_FALLBACK_BG[event.category] || "bg-gray-900 text-white"
+    ? CATEGORY_FALLBACK_BG[event.category] || "bg-surface-muted text-primary"
     : "";
   const FallbackIcon = event ? CATEGORY_ICONS[event.category] || Calendar : Calendar;
   const showImage = Boolean(event?.image_url) && !imgFailed;
@@ -114,7 +114,7 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
             className="relative z-10 grid w-full max-w-3xl overflow-hidden rounded-2xl border border-gray-200 bg-white text-gray-900 shadow-2xl dark:border-neutral-700 dark:bg-neutral-900 dark:text-white sm:grid-cols-5"
           >
             {/* Left Poster (hidden on mobile) */}
-            <div className="relative hidden bg-gray-100 dark:bg-neutral-800 sm:col-span-2 sm:block">
+            <div className="relative hidden bg-surface-muted sm:col-span-2 sm:block">
               {showImage ? (
                 <img
                   src={event.image_url}
@@ -141,7 +141,7 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
                     <Badge tone="ink" className="capitalize">
                       {event.category}
                     </Badge>
-                    <Badge tone={soldOut || event.seats_available < 20 ? "rose" : "ink"}>
+                    <Badge tone={soldOut || event.seats_available < 20 ? "accent" : "ink"}>
                       {event.seats_available} seats left
                     </Badge>
                   </div>
@@ -149,39 +149,34 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
                     type="button"
                     onClick={onClose}
                     aria-label="Close dialog"
-                    className="rounded-md p-1.5 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose dark:text-gray-300 dark:hover:bg-neutral-800 dark:hover:text-white"
+                    className="rounded-md p-1.5 text-muted transition-colors hover:bg-surface-muted hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
 
-                <h2
-                  id="event-detail-title"
-                  className="mt-4 text-2xl font-bold text-gray-900 dark:text-white"
-                >
+                <h2 id="event-detail-title" className="mt-4 text-2xl font-bold text-primary">
                   {event.name}
                 </h2>
 
                 <div className="mt-3 space-y-2 text-sm text-gray-700 dark:text-gray-300">
                   <p className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 shrink-0 text-rose" aria-hidden="true" />
+                    <MapPin className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                     <span>{event.venue}</span>
                   </p>
                   <p className="flex items-center gap-2">
-                    <CalendarClock className="h-4 w-4 shrink-0 text-rose" aria-hidden="true" />
+                    <CalendarClock className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                     <span>{formatDateTime(event.starts_at)}</span>
                   </p>
                 </div>
 
                 <p className="mt-3 text-sm text-gray-700 dark:text-gray-300">
                   Price per ticket:{" "}
-                  <span className="font-bold text-gray-900 dark:text-white">
-                    {formatPrice(event.price)}
-                  </span>
+                  <span className="font-bold text-primary">{formatPrice(event.price)}</span>
                 </p>
 
                 {bookingDisabled && (
-                  <p className="mt-3 rounded-lg border border-gray-200 bg-gray-100 px-3.5 py-2.5 text-sm font-medium text-gray-800 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-200">
+                  <p className="mt-3 rounded-lg border border-default bg-surface-muted px-3.5 py-2.5 text-sm font-medium text-primary">
                     {started
                       ? "Booking is closed because this event has already started."
                       : "This event is currently sold out."}
@@ -192,7 +187,7 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
               {activeError && (
                 <div
                   role="alert"
-                  className="mt-4 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-700 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-200"
+                  className="mt-4 rounded-lg border border-accent bg-accent/10 px-3.5 py-2.5 text-sm font-medium text-accent-hover"
                 >
                   {activeError}
                 </div>
@@ -210,12 +205,12 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
                   />
                 )}
 
-                <div className="flex items-center justify-between gap-4 border-t border-gray-200 pt-4 dark:border-neutral-700">
+                <div className="flex items-center justify-between gap-4 border-t border-default pt-4">
                   <div>
-                    <span className="block text-xs font-medium text-gray-600 dark:text-gray-300">
+                    <span className="block text-xs font-medium text-muted">
                       {bookingDisabled ? "Ticket price" : "Total"}
                     </span>
-                    <span className="text-xl font-bold text-gray-900 dark:text-white">
+                    <span className="text-xl font-bold text-primary">
                       {bookingDisabled ? formatPrice(event.price) : formatPrice(total)}
                     </span>
                   </div>

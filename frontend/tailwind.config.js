@@ -29,6 +29,9 @@ export default {
       borderColor: {
         default: "rgb(var(--color-border-default) / <alpha-value>)",
       },
+      divideColor: {
+        default: "rgb(var(--color-border-default) / <alpha-value>)",
+      },
       fontFamily: {
         sans: ['"Inter"', "ui-sans-serif", "system-ui", "sans-serif"],
       },

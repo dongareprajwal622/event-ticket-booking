@@ -28,17 +28,17 @@ export default function PosterCard({ event, onSelect, className = "" }) {
   const soldOut = event.seats_available <= 0;
   const fewSeats = !soldOut && !started && event.seats_available < 20;
   const { day, month } = getDateParts(event.starts_at);
-  const fallbackStyle = CATEGORY_FALLBACK_BG[event.category] || "bg-ink text-white";
+  const fallbackStyle = CATEGORY_FALLBACK_BG[event.category] || "bg-surface-muted text-primary";
   const FallbackIcon = CATEGORY_ICONS[event.category] || Calendar;
   const showImage = Boolean(event.image_url) && !imgFailed;
 
   let statusBadge = null;
   if (started) {
-    statusBadge = { label: "STARTED", toneClass: "bg-ink/85 text-white" };
+    statusBadge = { label: "STARTED", toneClass: "bg-gray-800 text-white" };
   } else if (soldOut) {
-    statusBadge = { label: "SOLD OUT", toneClass: "bg-muted text-white" };
+    statusBadge = { label: "SOLD OUT", toneClass: "bg-gray-600 text-white" };
   } else if (fewSeats) {
-    statusBadge = { label: "FEW LEFT", toneClass: "bg-rose text-white" };
+    statusBadge = { label: "FEW LEFT", toneClass: "bg-accent text-white" };
   }
 
   return (
@@ -48,9 +48,9 @@ export default function PosterCard({ event, onSelect, className = "" }) {
       transition={{ duration: 0.18 }}
       onClick={() => onSelect(event)}
       aria-label={`${event.name} — ${event.venue}, ${formatPrice(event.price)}`}
-      className={`group block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2 focus-visible:ring-offset-page ${className}`}
+      className={`group block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-muted ${className}`}
     >
-      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-lg border border-border bg-strip">
+      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-lg border border-default bg-surface-strip">
         {showImage ? (
           <img
             src={event.image_url}
@@ -81,11 +81,11 @@ export default function PosterCard({ event, onSelect, className = "" }) {
       </div>
 
       <div className="pt-2.5">
-        <h3 className="truncate text-sm font-bold text-ink">{event.name}</h3>
+        <h3 className="truncate text-sm font-bold text-primary">{event.name}</h3>
         <p className="mt-0.5 truncate text-xs text-muted">
           <span>{event.venue}</span> • {day} {month}
         </p>
-        <p className="mt-1 text-sm font-bold text-ink">
+        <p className="mt-1 text-sm font-bold text-primary">
           From <span>{formatPrice(event.price)}</span>
         </p>
       </div>

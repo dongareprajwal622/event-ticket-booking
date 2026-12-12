@@ -19,7 +19,7 @@ function SlideVisual({ slide, isActive = false }) {
   }, [slide?.image_url]);
 
   const FallbackIcon = CATEGORY_ICONS[slide.category] || Calendar;
-  const fallbackBg = CATEGORY_FALLBACK_BG[slide.category] || "bg-ink text-white";
+  const fallbackBg = CATEGORY_FALLBACK_BG[slide.category] || "bg-surface-muted text-primary";
 
   if (slide.image_url && !failed) {
     return (
@@ -113,7 +113,7 @@ export default function HeroCarousel({ events, onBook }) {
         )}
 
         {/* Active centered banner */}
-        <div className="relative h-[240px] flex-1 overflow-hidden rounded-xl bg-ink sm:h-[310px] md:h-[370px]">
+        <div className="relative h-[240px] flex-1 overflow-hidden rounded-xl bg-neutral-900 sm:h-[310px] md:h-[370px]">
           <SlideVisual slide={current} isActive />
 
           {/* Flat dark bottom overlay */}
@@ -141,7 +141,7 @@ export default function HeroCarousel({ events, onBook }) {
                 type="button"
                 onClick={goPrev}
                 aria-label="Previous slide"
-                className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface text-ink shadow transition-colors hover:bg-page focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-default bg-surface text-primary shadow transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -149,7 +149,7 @@ export default function HeroCarousel({ events, onBook }) {
                 type="button"
                 onClick={goNext}
                 aria-label="Next slide"
-                className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface text-ink shadow transition-colors hover:bg-page focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+                className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-default bg-surface text-primary shadow transition-colors hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -161,8 +161,8 @@ export default function HeroCarousel({ events, onBook }) {
                     type="button"
                     onClick={() => setActiveIndex(idx)}
                     aria-label={`Go to slide ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
-                      idx === activeIndex ? "w-6 bg-rose" : "w-2 bg-white/60 hover:bg-white"
+                    className={`h-2 rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      idx === activeIndex ? "w-6 bg-accent" : "w-2 bg-white/60 hover:bg-white"
                     }`}
                   />
                 ))}

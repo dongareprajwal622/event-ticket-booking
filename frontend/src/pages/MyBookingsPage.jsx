@@ -55,8 +55,8 @@ export default function MyBookingsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-6 py-10">
-      <div className="border-b border-border pb-5">
-        <h1 className="text-[28px] font-bold text-ink">My Bookings</h1>
+      <div className="border-b border-default pb-5">
+        <h1 className="text-[28px] font-bold text-primary">My Bookings</h1>
         <p className="mt-1 text-sm text-muted">
           View your confirmed passes and cancel upcoming bookings before the event starts.
         </p>
@@ -65,7 +65,7 @@ export default function MyBookingsPage() {
       {error && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-lg border border-rose/40 bg-rose/10 p-4 text-sm text-rose-hover"
+          className="flex items-center justify-between gap-3 rounded-lg border border-accent bg-accent/10 p-4 text-sm font-medium text-accent-hover"
         >
           <span>{error}</span>
           <Button size="sm" variant="primary" onClick={loadBookings}>
@@ -82,13 +82,13 @@ export default function MyBookingsPage() {
         </div>
       ) : bookings.length === 0 ? (
         <Card className="p-12 text-center">
-          <h2 className="text-xl font-bold text-ink">No bookings yet</h2>
+          <h2 className="text-xl font-bold text-primary">No bookings yet</h2>
           <p className="mt-2 text-sm text-muted">
             Book tickets for an upcoming concert, game, conference, or play to see them here.
           </p>
           <Link
             to="/events"
-            className="mt-5 inline-flex items-center justify-center rounded-md bg-rose px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
+            className="mt-5 inline-flex items-center justify-center rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             Browse events
           </Link>
@@ -112,7 +112,7 @@ export default function MyBookingsPage() {
       >
         <p className="mt-4 text-sm text-gray-700 dark:text-gray-300">
           Cancelling voids your booking for{" "}
-          <strong className="font-semibold text-gray-900 dark:text-white">
+          <strong className="font-semibold text-primary">
             {confirmBooking?.tickets} ticket{confirmBooking?.tickets > 1 ? "s" : ""}
           </strong>{" "}
           and immediately returns those seats to the event.
