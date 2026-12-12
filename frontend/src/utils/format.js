@@ -8,10 +8,10 @@ export const CATEGORY_LABELS = {
 };
 
 export const CATEGORY_STYLES = {
-  concert: "bg-rose/10 text-rose-hover border border-rose/20",
-  conference: "bg-strip text-ink border border-border",
-  sports: "bg-rose/10 text-rose-hover border border-rose/20",
-  theatre: "bg-strip text-ink border border-border",
+  concert: "bg-accent text-white border border-accent",
+  conference: "bg-surface-muted text-primary border border-default",
+  sports: "bg-accent text-white border border-accent",
+  theatre: "bg-surface-muted text-primary border border-default",
 };
 
 export const CATEGORY_FALLBACK_BG = {

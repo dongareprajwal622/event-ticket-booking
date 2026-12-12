@@ -5,15 +5,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        page: "#F5F5F5",
-        surface: "#FFFFFF",
-        strip: "#F0F0F0",
-        ink: "#1F2937",
-        muted: "#6B7280",
-        border: "#E5E7EB",
-        rose: {
-          DEFAULT: "#F43F5E",
-          hover: "#E11D48",
+        surface: "rgb(var(--color-surface) / <alpha-value>)",
+        "surface-muted": "rgb(var(--color-surface-muted) / <alpha-value>)",
+        "surface-strip": "rgb(var(--color-surface-strip) / <alpha-value>)",
+        "text-primary": "rgb(var(--color-text-primary) / <alpha-value>)",
+        "text-muted": "rgb(var(--color-text-muted) / <alpha-value>)",
+        "border-default": "rgb(var(--color-border-default) / <alpha-value>)",
+        accent: {
+          DEFAULT: "rgb(var(--color-accent) / <alpha-value>)",
+          hover: "rgb(var(--color-accent-hover) / <alpha-value>)",
         },
         cat: {
           concert: "#4338CA",
@@ -21,6 +21,13 @@ export default {
           sports: "#1D4ED8",
           theatre: "#9F1239",
         },
+      },
+      textColor: {
+        primary: "rgb(var(--color-text-primary) / <alpha-value>)",
+        muted: "rgb(var(--color-text-muted) / <alpha-value>)",
+      },
+      borderColor: {
+        default: "rgb(var(--color-border-default) / <alpha-value>)",
       },
       fontFamily: {
         sans: ['"Inter"', "ui-sans-serif", "system-ui", "sans-serif"],

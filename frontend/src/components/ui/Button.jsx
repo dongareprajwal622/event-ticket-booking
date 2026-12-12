@@ -1,13 +1,10 @@
 import { Loader2 } from "lucide-react";
 
 const VARIANTS = {
-  primary: "border border-rose bg-rose text-white hover:bg-rose-hover hover:border-rose-hover",
-  secondary:
-    "border border-gray-300 bg-white text-gray-900 hover:bg-gray-100 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white dark:hover:bg-neutral-700",
-  danger:
-    "border border-rose-300 bg-white text-rose-hover hover:bg-rose hover:text-white dark:border-rose-700 dark:bg-neutral-900 dark:text-rose-300 dark:hover:bg-rose dark:hover:text-white",
-  ghost:
-    "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-neutral-800 dark:hover:text-white",
+  primary: "border border-accent bg-accent text-white hover:bg-accent-hover hover:border-accent-hover",
+  secondary: "border border-default bg-surface text-primary hover:bg-surface-muted",
+  danger: "border border-accent bg-surface text-accent hover:bg-accent hover:text-white",
+  ghost: "text-muted hover:bg-surface-muted hover:text-primary",
 };
 
 const SIZES = {
@@ -30,7 +27,7 @@ export default function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center rounded-md font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-neutral-900 disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`inline-flex items-center justify-center rounded-md font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50 ${
         VARIANTS[variant] || VARIANTS.primary
       } ${SIZES[size] || SIZES.md} ${className}`}
       {...props}
