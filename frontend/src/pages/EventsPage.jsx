@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { SlidersHorizontal, X } from "lucide-react";
 import { eventsApi } from "../api/client";
@@ -6,8 +7,9 @@ import EventDetailModal from "../components/EventDetailModal";
 import EventRow from "../components/EventRow";
 import HeroCarousel from "../components/HeroCarousel";
 import PosterCard from "../components/PosterCard";
-import { Button, Card, Input, Skeleton } from "../components/ui";
+import { Button, Card, Input, Modal, Skeleton } from "../components/ui";
 import { useDiscovery } from "../context/DiscoveryContext";
+import { useAuth } from "../hooks/useAuth";
 import { useToast } from "../hooks/useToast";
 
 const EMPTY_DRAWER = {
@@ -35,15 +37,22 @@ export default function EventsPage() {
     resetDiscovery,
   } = useDiscovery();
 
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [drawerFilters, setDrawerFilters] = useState(EMPTY_DRAWER);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [authPromptEvent, setAuthPromptEvent] = useState(null);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingError, setBookingError] = useState("");
   const { addToast } = useToast();
+
+  const pendingBookId = location.state?.bookEventId ?? searchParams.get("bookEventId");
 
   const hasDrawerFilters = Object.values(drawerFilters).some((v) => String(v).trim() !== "");
   const isFilterMode = Boolean(
@@ -55,24 +64,39 @@ export default function EventsPage() {
     setError("");
     try {
       const hasQuery = Boolean(searchQuery.trim() || selectedCategory || hasDrawerFilters);
+      const queryParams = {
+        name: searchQuery.trim(),
+        category: selectedCategory,
+        ...drawerFilters,
+      };
       const data = hasQuery
-        ? await eventsApi.search({
-            name: searchQuery.trim(),
-            category: selectedCategory,
-            ...drawerFilters,
-          })
-        : await eventsApi.listUpcoming();
+        ? isAuthenticated
+          ? await eventsApi.search(queryParams)
+          : await eventsApi.searchPublic(queryParams)
+        : isAuthenticated
+          ? await eventsApi.listUpcoming()
+          : await eventsApi.listPublicUpcoming();
       setEvents(data);
     } catch (err) {
       setError(err.message || "Failed to load events.");
     } finally {
       setLoading(false);
     }
-  }, [searchQuery, selectedCategory, hasDrawerFilters, drawerFilters]);
+  }, [isAuthenticated, searchQuery, selectedCategory, hasDrawerFilters, drawerFilters]);
 
   useEffect(() => {
     loadEvents();
   }, [loadEvents]);
+
+  useEffect(() => {
+    if (!isAuthenticated || loading || !pendingBookId || events.length === 0) return;
+    const match = events.find((ev) => String(ev.id) === String(pendingBookId));
+    if (match) {
+      setBookingError("");
+      setSelectedEvent(match);
+    }
+    navigate(location.pathname, { replace: true, state: {} });
+  }, [isAuthenticated, loading, pendingBookId, events, location.pathname, navigate]);
 
   function handleClearAll() {
     setDrawerFilters(EMPTY_DRAWER);
@@ -80,6 +104,10 @@ export default function EventsPage() {
   }
 
   function handleOpenDetail(event) {
+    if (!isAuthenticated) {
+      setAuthPromptEvent(event);
+      return;
+    }
     setBookingError("");
     setSelectedEvent(event);
   }
@@ -320,6 +348,41 @@ export default function EventsPage() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <Modal
+        open={Boolean(authPromptEvent)}
+        onClose={() => setAuthPromptEvent(null)}
+        titleId="guest-booking-prompt-title"
+        title="Sign in required"
+        subtitle={authPromptEvent?.name}
+        maxWidth="max-w-sm"
+      >
+        <p className="mt-4 text-sm text-gray-700 dark:text-gray-300">
+          Please sign in to book tickets.
+        </p>
+        <div className="mt-6 flex justify-end gap-2.5">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              const id = authPromptEvent.id;
+              setAuthPromptEvent(null);
+              navigate(`/register?bookEventId=${id}`, { state: { bookEventId: id } });
+            }}
+          >
+            Register
+          </Button>
+          <Button
+            variant="primary"
+            onClick={() => {
+              const id = authPromptEvent.id;
+              setAuthPromptEvent(null);
+              navigate(`/login?bookEventId=${id}`, { state: { bookEventId: id } });
+            }}
+          >
+            Sign in
+          </Button>
+        </div>
+      </Modal>
 
       <EventDetailModal
         event={selectedEvent}

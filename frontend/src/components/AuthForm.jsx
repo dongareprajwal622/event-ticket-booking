@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { Button, Card, Input } from "./ui";
 
 export default function AuthForm({ mode, onSubmit, loading, error }) {
   const isRegister = mode === "register";
+  const { search, state } = useLocation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -133,14 +134,22 @@ export default function AuthForm({ mode, onSubmit, loading, error }) {
           {isRegister ? (
             <>
               Already have an account?{" "}
-              <Link to="/login" className="font-semibold text-accent hover:text-accent-hover">
+              <Link
+                to={`/login${search}`}
+                state={state}
+                className="font-semibold text-accent hover:text-accent-hover"
+              >
                 Sign in
               </Link>
             </>
           ) : (
             <>
               New to TicketPulse?{" "}
-              <Link to="/register" className="font-semibold text-accent hover:text-accent-hover">
+              <Link
+                to={`/register${search}`}
+                state={state}
+                className="font-semibold text-accent hover:text-accent-hover"
+              >
                 Create an account
               </Link>
             </>

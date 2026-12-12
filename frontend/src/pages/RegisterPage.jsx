@@ -1,19 +1,30 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import AuthForm from "../components/AuthForm";
 import AuthSplitLayout from "../components/AuthSplitLayout";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "../hooks/useToast";
 
 export default function RegisterPage() {
-  const { isAuthenticated, register } = useAuth();
+  const { isAuthenticated, register, login } = useAuth();
   const { addToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const bookEventId = location.state?.bookEventId ?? searchParams.get("bookEventId");
+  const destination = bookEventId ? `/?bookEventId=${bookEventId}` : "/";
+
   if (isAuthenticated) {
-    return <Navigate to="/events" replace />;
+    return (
+      <Navigate
+        to={destination}
+        state={bookEventId ? { bookEventId } : undefined}
+        replace
+      />
+    );
   }
 
   async function handleRegister(payload) {
@@ -21,8 +32,9 @@ export default function RegisterPage() {
     setError("");
     try {
       await register(payload);
-      addToast("Account created! Please sign in.", "success");
-      navigate("/login");
+      await login({ email: payload.email, password: payload.password });
+      addToast("Account created! Welcome to TicketPulse.", "success");
+      navigate(destination, { state: bookEventId ? { bookEventId } : undefined });
     } catch (err) {
       setError(err.message || "Unable to create account.");
     } finally {
