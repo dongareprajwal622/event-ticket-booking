@@ -45,3 +45,7 @@ class BookingService:
 
         return booking
 
+    def list_my_bookings(self, *, user_id: int) -> list[Booking]:
+        """Return bookings belonging to the given user ordered newest first."""
+        return self._booking_repo.list_by_user(user_id)
+

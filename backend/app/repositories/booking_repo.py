@@ -64,3 +64,12 @@ class SQLAlchemyBookingRepository:
         )
         return loaded
 
+    def list_by_user(self, user_id: int) -> list[Booking]:
+        stmt = (
+            select(Booking)
+            .options(joinedload(Booking.event))
+            .where(Booking.user_id == user_id)
+            .order_by(Booking.booked_at.desc(), Booking.id.desc())
+        )
+        return list(self._db.scalars(stmt).all())
+
