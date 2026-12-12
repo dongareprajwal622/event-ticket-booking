@@ -1,15 +1,30 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarClock, MapPin, X } from "lucide-react";
+import {
+  Calendar,
+  CalendarClock,
+  MapPin,
+  Mic2,
+  Music,
+  Theater,
+  Trophy,
+  X,
+} from "lucide-react";
 import { useMotionPrefs } from "../motion";
 import {
-  CATEGORY_BANNER_GRADIENTS,
+  CATEGORY_FALLBACK_BG,
   formatDateTime,
   formatPrice,
-  getDateParts,
   hasEventStarted,
 } from "../utils/format";
 import { Badge, Button, Stepper } from "./ui";
+
+const CATEGORY_ICONS = {
+  concert: Music,
+  conference: Mic2,
+  sports: Trophy,
+  theatre: Theater,
+};
 
 export default function EventDetailModal({ event, loading, error, onClose, onConfirm }) {
   const [quantity, setQuantity] = useState("1");
@@ -48,10 +63,10 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
   const activeError = validationError || error;
 
   const fallbackStyle = event
-    ? CATEGORY_BANNER_GRADIENTS[event.category] || "bg-ink text-bone"
+    ? CATEGORY_FALLBACK_BG[event.category] || "bg-ink text-white"
     : "";
+  const FallbackIcon = event ? CATEGORY_ICONS[event.category] || Calendar : Calendar;
   const showImage = Boolean(event?.image_url) && !imgFailed;
-  const { day } = getDateParts(event?.starts_at);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -80,21 +95,18 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: prefersReduced ? 0.12 : 0.2 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/85 p-4"
+          transition={{ duration: prefersReduced ? 0.08 : 0.16 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
         >
           <motion.div
-            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 140, damping: 24 }}
-            className="relative grid w-full max-w-3xl overflow-hidden rounded border-2 border-ink bg-bone text-ink will-change-transform dark:border-bone dark:bg-ink dark:text-bone sm:grid-cols-5"
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+            transition={{ duration: prefersReduced ? 0.08 : 0.18 }}
+            className="relative grid w-full max-w-3xl overflow-hidden rounded-xl border border-border bg-surface text-ink shadow-xl sm:grid-cols-5"
           >
-            {/* Shared-element poster */}
-            <motion.div
-              layoutId={!prefersReduced ? `poster-${event.id}` : undefined}
-              className="relative h-56 bg-ink sm:col-span-2 sm:h-auto"
-            >
+            {/* Left Poster */}
+            <div className="relative h-56 bg-strip sm:col-span-2 sm:h-auto">
               {showImage ? (
                 <img
                   src={event.image_url}
@@ -103,25 +115,25 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
                   height={750}
                   loading="lazy"
                   onError={() => setImgFailed(true)}
-                  className="h-full w-full object-cover grayscale-[20%] contrast-110"
+                  className="h-full w-full object-cover"
                 />
               ) : (
                 <div className={`flex h-full w-full items-center justify-center p-6 ${fallbackStyle}`}>
-                  <span className="font-display text-8xl leading-none text-signal/35">{day}</span>
+                  <FallbackIcon className="h-16 w-16 opacity-80" aria-hidden="true" />
                 </div>
               )}
-              <span className="absolute left-3 top-3 rounded-sm bg-ink px-2.5 py-0.5 font-mono text-[11px] font-bold text-bone">
-                {event.code}
-              </span>
-            </motion.div>
+            </div>
 
-            {/* Detail + booking form */}
+            {/* Right Event Details + Booking Stepper */}
             <div className="flex flex-col justify-between p-6 sm:col-span-3">
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone="ink">{event.category}</Badge>
-                    <Badge tone={soldOut || event.seats_available < 20 ? "signal" : "ink"}>
+                    <Badge tone="ink">{event.code}</Badge>
+                    <Badge tone="ink" className="capitalize">
+                      {event.category}
+                    </Badge>
+                    <Badge tone={soldOut || event.seats_available < 20 ? "rose" : "ink"}>
                       {event.seats_available} seats left
                     </Badge>
                   </div>
@@ -129,33 +141,37 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
                     type="button"
                     onClick={onClose}
                     aria-label="Close dialog"
-                    className="rounded border border-ink/20 p-1.5 text-muted transition-colors hover:border-signal hover:text-signal focus:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:border-bone/20"
+                    className="rounded-md p-1.5 text-muted transition-colors hover:bg-page hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
 
-                <h2
-                  id="event-detail-title"
-                  className="mt-3 font-display text-3xl uppercase leading-none tracking-tight sm:text-4xl"
-                >
+                <h2 id="event-detail-title" className="mt-3 text-2xl font-bold text-ink">
                   {event.name}
                 </h2>
 
-                <div className="mt-3 space-y-1.5 text-sm text-muted">
+                <div className="mt-3 space-y-2 text-sm text-muted">
                   <p className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 shrink-0 text-signal" aria-hidden="true" />
+                    <MapPin className="h-4 w-4 shrink-0 text-rose" aria-hidden="true" />
                     <span>{event.venue}</span>
                   </p>
                   <p className="flex items-center gap-2">
-                    <CalendarClock className="h-4 w-4 shrink-0 text-signal" aria-hidden="true" />
+                    <CalendarClock className="h-4 w-4 shrink-0 text-rose" aria-hidden="true" />
                     <span>{formatDateTime(event.starts_at)}</span>
                   </p>
                 </div>
 
-                {!soldOut && !started && event.seats_available <= 5 && (
-                  <p className="mt-2 font-mono text-xs font-bold text-signal">
-                    Only {event.seats_available} left. Don&apos;t overthink it.
+                <p className="mt-3 text-sm font-medium text-ink">
+                  Price per ticket:{" "}
+                  <span className="font-bold">{formatPrice(event.price)}</span>
+                </p>
+
+                {bookingDisabled && (
+                  <p className="mt-3 rounded-md border border-border bg-page px-3.5 py-2 text-sm font-medium text-muted">
+                    {started
+                      ? "Booking is closed because this event has already started."
+                      : "This event is currently sold out."}
                   </p>
                 )}
               </div>
@@ -163,7 +179,7 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
               {activeError && (
                 <div
                   role="alert"
-                  className="mt-4 rounded border border-signal bg-signal/10 px-3.5 py-2.5 text-sm font-medium text-signal"
+                  className="mt-4 rounded-md border border-rose/40 bg-rose/10 px-3.5 py-2.5 text-sm font-medium text-rose-hover"
                 >
                   {activeError}
                 </div>
@@ -181,12 +197,12 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
                   />
                 )}
 
-                <div className="flex items-center justify-between rounded border border-ink/20 bg-ink/5 px-4 py-3 dark:border-bone/20 dark:bg-bone/5">
+                <div className="flex items-center justify-between rounded-lg border border-border bg-page px-4 py-3">
                   <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-wider text-muted">
+                    <span className="block text-xs font-medium text-muted">
                       {bookingDisabled ? "Ticket price" : "Total"}
                     </span>
-                    <span className="text-2xl font-bold text-ink">
+                    <span className="text-xl font-bold text-ink">
                       {bookingDisabled ? formatPrice(event.price) : formatPrice(total)}
                     </span>
                   </div>
@@ -195,7 +211,7 @@ export default function EventDetailModal({ event, loading, error, onClose, onCon
                     <Button variant="secondary" onClick={onClose}>
                       Close
                     </Button>
-                    <Button type="submit" variant="signal" disabled={bookingDisabled} loading={loading}>
+                    <Button type="submit" variant="primary" disabled={bookingDisabled} loading={loading}>
                       {submitLabel}
                     </Button>
                   </div>
