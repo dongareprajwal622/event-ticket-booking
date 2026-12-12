@@ -23,40 +23,38 @@ export default function EventCard({ event, onBook, style }) {
     <Card hoverLift style={style} className="flex flex-col justify-between p-5">
       <div>
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-xs text-muted">{event.code}</span>
-          <span
-            className={`rounded-sm px-2 py-0.5 font-mono text-[11px] uppercase ${badgeStyle}`}
-          >
+          <span className="text-xs font-medium text-muted">{event.code}</span>
+          <span className={`rounded px-2 py-0.5 text-xs font-semibold capitalize ${badgeStyle}`}>
             {event.category}
           </span>
         </div>
 
         <div className="mt-4 flex items-start gap-3">
-          <div className="rounded border border-ink/25 px-2.5 py-1 text-center dark:border-bone/25">
-            <span className="block font-mono text-[9px] font-bold text-signal">{month}</span>
-            <span className="block font-display text-2xl leading-none">{day}</span>
+          <div className="rounded-md border border-border bg-page px-2.5 py-1 text-center">
+            <span className="block text-[10px] font-bold uppercase text-rose">{month}</span>
+            <span className="block text-xl font-bold leading-none text-ink">{day}</span>
           </div>
           <div>
-            <h2 className="font-display text-xl uppercase leading-tight text-ink dark:text-bone">
-              {event.name}
-            </h2>
+            <h2 className="text-lg font-bold text-ink">{event.name}</h2>
             <p className="mt-0.5 text-sm text-muted">{event.venue}</p>
-            <p className="mt-1 font-mono text-xs text-muted">{formatDateTime(event.starts_at)}</p>
+            <p className="mt-1 text-xs text-muted">{formatDateTime(event.starts_at)}</p>
           </div>
         </div>
 
         <div className="mt-4">
-          <Badge tone={soldOut || event.seats_available < 20 ? "signal" : "ink"}>
+          <Badge tone={soldOut || event.seats_available < 20 ? "rose" : "ink"}>
             {event.seats_available} seats left
           </Badge>
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between border-t border-ink/15 pt-4 dark:border-bone/15">
-        <span className="font-mono text-lg font-bold text-ink dark:text-bone">
-          {formatPrice(event.price)}
-        </span>
-        <Button variant={disabled ? "secondary" : "primary"} disabled={disabled} onClick={() => onBook(event)}>
+      <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
+        <span className="text-lg font-bold text-ink">{formatPrice(event.price)}</span>
+        <Button
+          variant={disabled ? "secondary" : "primary"}
+          disabled={disabled}
+          onClick={() => onBook(event)}
+        >
           {buttonLabel}
         </Button>
       </div>

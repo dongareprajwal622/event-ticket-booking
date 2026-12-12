@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CATEGORIES, CATEGORY_BANNER_GRADIENTS } from "../utils/format";
+import { CATEGORIES, CATEGORY_FALLBACK_BG } from "../utils/format";
 import { Button, Input, Modal } from "./ui";
 
 function toLocalInputValue(isoString) {
@@ -96,7 +96,7 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
     });
   }
 
-  const fallbackStyle = CATEGORY_BANNER_GRADIENTS[form.category] || "bg-ink text-bone";
+  const fallbackStyle = CATEGORY_FALLBACK_BG[form.category] || "bg-ink text-white";
 
   return (
     <Modal
@@ -104,13 +104,13 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
       onClose={onClose}
       titleId="admin-event-modal-title"
       title={event ? "Edit event" : "Create event"}
-      subtitle={event ? `Updating ${event.code}` : "Add a new event to the ledger"}
+      subtitle={event ? `Updating ${event.code}` : "Add a new event to the lineup"}
       maxWidth="max-w-2xl"
     >
       {activeError && (
         <div
           role="alert"
-          className="mt-4 rounded border border-signal bg-signal/10 px-4 py-3 font-mono text-xs text-signal"
+          className="mt-4 rounded-md border border-rose/40 bg-rose/10 px-4 py-3 text-sm font-medium text-rose-hover"
         >
           {activeError}
         </div>
@@ -128,17 +128,14 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
           />
 
           <div>
-            <label
-              htmlFor="ev-category"
-              className="block font-mono text-xs uppercase tracking-wider text-muted"
-            >
+            <label htmlFor="ev-category" className="block text-sm font-medium text-ink">
               Category
             </label>
             <select
               id="ev-category"
               value={form.category}
               onChange={(e) => updateField("category", e.target.value)}
-              className="mt-1 block w-full rounded border border-ink/25 bg-bone px-3 py-2 text-sm capitalize text-ink focus:border-signal focus:outline-none dark:border-bone/25 dark:bg-ink dark:text-bone"
+              className="mt-1.5 block w-full rounded-md border border-border bg-surface px-3 py-2 text-sm capitalize text-ink focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/20"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -214,10 +211,8 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
 
         {/* Live Poster Preview */}
         <div className="flex flex-col">
-          <span className="font-mono text-xs uppercase tracking-wider text-muted">
-            Poster preview
-          </span>
-          <div className="mt-1 aspect-[2/3] w-full overflow-hidden rounded border border-ink/25 bg-ink dark:border-bone/25">
+          <span className="text-sm font-medium text-ink">Poster preview</span>
+          <div className="mt-1.5 aspect-[2/3] w-full overflow-hidden rounded-lg border border-border bg-strip">
             {isHttpUrl && !previewError ? (
               <img
                 src={trimmedUrl}
@@ -232,15 +227,15 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
               <div
                 className={`flex h-full w-full items-center justify-center p-3 text-center ${fallbackStyle}`}
               >
-                <span className="font-mono text-xs uppercase tracking-wider opacity-70">
-                  {previewError ? "Failed to load" : "Fallback poster"}
+                <span className="text-xs font-semibold uppercase tracking-wider opacity-80">
+                  {previewError ? "Failed to load" : "No image"}
                 </span>
               </div>
             )}
           </div>
         </div>
 
-        <div className="flex justify-end gap-2.5 border-t border-ink/15 pt-4 dark:border-bone/15 sm:col-span-3">
+        <div className="flex justify-end gap-2.5 border-t border-border pt-4 sm:col-span-3">
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>

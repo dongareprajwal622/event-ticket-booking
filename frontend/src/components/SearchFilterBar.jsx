@@ -22,11 +22,10 @@ export default function SearchFilterBar({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="flex flex-col gap-3 border-b border-ink/20 pb-3 dark:border-bone/20 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 border-b border-border pb-3 sm:flex-row sm:items-center">
         <div className="flex-1">
           <Input
             id="filter-name"
-            variant="underline"
             type="text"
             aria-label="Search events by name"
             value={filters.name}
@@ -59,17 +58,14 @@ export default function SearchFilterBar({
               placeholder="Any venue"
             />
             <div>
-              <label
-                htmlFor="filter-category"
-                className="block font-mono text-xs uppercase tracking-wider text-muted"
-              >
+              <label htmlFor="filter-category" className="block text-sm font-medium text-ink">
                 Category
               </label>
               <select
                 id="filter-category"
                 value={filters.category}
                 onChange={(e) => handleField("category", e.target.value)}
-                className="mt-1 block w-full rounded border border-ink/25 bg-bone px-3 py-2 text-sm capitalize dark:border-bone/25 dark:bg-ink"
+                className="mt-1.5 block w-full rounded-md border border-border bg-surface px-3 py-2 text-sm capitalize text-ink focus:border-rose focus:outline-none focus:ring-2 focus:ring-rose/20"
               >
                 <option value="">All</option>
                 {CATEGORIES.map((cat) => (

@@ -21,8 +21,6 @@ export const CATEGORY_FALLBACK_BG = {
   theatre: "bg-cat-theatre text-white",
 };
 
-export const CATEGORY_BANNER_GRADIENTS = CATEGORY_FALLBACK_BG;
-
 export function formatPrice(value) {
   const num = Number(value);
   if (Number.isNaN(num)) return "$0.00";

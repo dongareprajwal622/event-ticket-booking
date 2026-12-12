@@ -98,63 +98,59 @@ export default function AdminPage() {
   const upcomingCount = events.filter((ev) => !hasEventStarted(ev.starts_at)).length;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
-      <div className="flex flex-col justify-between gap-4 border-b-2 border-ink pb-5 dark:border-bone sm:flex-row sm:items-end">
+    <div className="mx-auto max-w-site space-y-6 px-6 py-10">
+      <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-end">
         <div>
-          <span className="font-mono text-xs uppercase tracking-widest text-signal">
-            Box office desk
-          </span>
-          <h1 className="mt-1 font-display text-4xl uppercase tracking-tight sm:text-5xl">
-            Admin Ledger
-          </h1>
+          <h1 className="text-[28px] font-bold text-ink">Admin Console</h1>
+          <p className="mt-1 text-sm text-muted">
+            Create, edit, delete events, and manage seat inventory.
+          </p>
         </div>
         <Button onClick={openCreate}>+ Create event</Button>
       </div>
 
-      {/* Plain ink & bone summary strip */}
+      {/* Summary strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card className="p-4">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
+        <Card className="p-5">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted">
             Total events
           </span>
-          <p className="mt-1 font-mono text-2xl font-bold">{events.length}</p>
+          <p className="mt-1 text-2xl font-bold text-ink">{events.length}</p>
         </Card>
-        <Card className="p-4">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
-            Upcoming
-          </span>
-          <p className="mt-1 font-mono text-2xl font-bold">{upcomingCount}</p>
+        <Card className="p-5">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted">Upcoming</span>
+          <p className="mt-1 text-2xl font-bold text-ink">{upcomingCount}</p>
         </Card>
-        <Card className="p-4">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
-            Seats open
+        <Card className="p-5">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted">
+            Seats available
           </span>
-          <p className="mt-1 font-mono text-2xl font-bold">{totalSeats}</p>
+          <p className="mt-1 text-2xl font-bold text-ink">{totalSeats}</p>
         </Card>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="rounded border border-signal bg-signal/10 p-4 text-sm text-signal"
+          className="rounded-lg border border-rose/40 bg-rose/10 p-4 text-sm text-rose-hover"
         >
           {error}
         </div>
       )}
 
       {loading ? (
-        <Skeleton className="h-56 w-full" />
+        <Skeleton className="h-64 w-full" />
       ) : events.length === 0 ? (
         <Card className="p-10 text-center">
-          <h2 className="font-display text-xl font-bold">Nothing on the ledger yet.</h2>
+          <h2 className="text-xl font-bold text-ink">No events found</h2>
           <p className="mt-1 text-sm text-muted">Create your first event to start selling.</p>
         </Card>
       ) : (
         <>
           <Card className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-ink/15 text-left text-sm dark:divide-bone/15">
-                <thead className="border-b border-ink/20 bg-ink/5 font-mono text-[11px] uppercase tracking-wider text-muted dark:border-bone/20 dark:bg-bone/5">
+              <table className="min-w-full divide-y divide-border text-left text-sm">
+                <thead className="bg-page text-xs font-semibold uppercase tracking-wider text-muted">
                   <tr>
                     <th className="px-4 py-3">Code</th>
                     <th className="px-4 py-3">Event</th>
@@ -165,28 +161,32 @@ export default function AdminPage() {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-ink/10 dark:divide-bone/10">
+                <tbody className="divide-y divide-border bg-surface">
                   {events.map((event) => (
-                    <tr key={event.id} className="hover:bg-ink/5 dark:hover:bg-bone/5">
-                      <td className="px-4 py-3 font-mono text-xs font-bold">{event.code}</td>
+                    <tr key={event.id} className="hover:bg-page/60">
+                      <td className="px-4 py-3 text-xs font-semibold text-muted">{event.code}</td>
                       <td className="px-4 py-3">
-                        <div className="font-semibold">{event.name}</div>
+                        <div className="font-semibold text-ink">{event.name}</div>
                         <div className="text-xs text-muted">{event.venue}</div>
                       </td>
                       <td className="px-4 py-3">
-                        <Badge tone="ink">{event.category}</Badge>
+                        <Badge tone="ink" className="capitalize">
+                          {event.category}
+                        </Badge>
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-muted">
+                      <td className="px-4 py-3 text-xs text-muted">
                         {formatDateTime(event.starts_at)}
                       </td>
-                      <td className="px-4 py-3 font-mono font-bold">{formatPrice(event.price)}</td>
+                      <td className="px-4 py-3 font-semibold text-ink">
+                        {formatPrice(event.price)}
+                      </td>
                       <td className="px-4 py-3">
-                        <Badge tone={event.seats_available === 0 ? "signal" : "ink"}>
+                        <Badge tone={event.seats_available === 0 ? "rose" : "ink"}>
                           {event.seats_available}
                         </Badge>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <div className="inline-flex items-center gap-1.5">
+                        <div className="inline-flex items-center gap-2">
                           <Button
                             size="sm"
                             variant="secondary"
@@ -228,16 +228,18 @@ export default function AdminPage() {
               <Card key={event.id} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="font-mono text-xs font-bold text-signal">{event.code}</span>
-                    <h2 className="font-display text-xl uppercase">{event.name}</h2>
-                    <p className="font-mono text-xs text-muted">
+                    <span className="text-xs font-semibold text-rose">{event.code}</span>
+                    <h2 className="text-base font-bold text-ink">{event.name}</h2>
+                    <p className="text-xs text-muted">
                       {event.venue} • {formatDateTime(event.starts_at)}
                     </p>
                   </div>
-                  <Badge tone="ink">{event.category}</Badge>
+                  <Badge tone="ink" className="capitalize">
+                    {event.category}
+                  </Badge>
                 </div>
-                <div className="flex items-center justify-between border-t border-ink/15 pt-3 dark:border-bone/15">
-                  <span className="font-mono text-sm font-bold">
+                <div className="flex items-center justify-between border-t border-border pt-3">
+                  <span className="text-sm font-semibold text-ink">
                     {formatPrice(event.price)} • {event.seats_available} seats
                   </span>
                   <div className="flex gap-1.5">

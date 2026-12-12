@@ -54,25 +54,21 @@ export default function MyBookingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6">
-      <div className="border-b-2 border-ink pb-5 dark:border-bone">
-        <span className="font-mono text-xs uppercase tracking-[0.2em] text-signal">
-          Your stubs
-        </span>
-        <h1 className="mt-1 text-3xl font-bold text-ink">My Bookings</h1>
-        <p className="mt-2 text-sm text-muted">
-          Keep your stub handy at the door. Confirmed upcoming passes can be cancelled before
-          start time.
+    <div className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+      <div className="border-b border-border pb-5">
+        <h1 className="text-[28px] font-bold text-ink">My Bookings</h1>
+        <p className="mt-1 text-sm text-muted">
+          View your confirmed passes and cancel upcoming bookings before the event starts.
         </p>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded border border-signal bg-signal/10 p-4 text-sm text-signal"
+          className="flex items-center justify-between gap-3 rounded-lg border border-rose/40 bg-rose/10 p-4 text-sm text-rose-hover"
         >
           <span>{error}</span>
-          <Button size="sm" variant="danger" onClick={loadBookings}>
+          <Button size="sm" variant="primary" onClick={loadBookings}>
             Retry
           </Button>
         </div>
@@ -86,20 +82,15 @@ export default function MyBookingsPage() {
         </div>
       ) : bookings.length === 0 ? (
         <Card className="p-12 text-center">
-          <span className="font-mono text-xs uppercase tracking-widest text-signal">
-            Empty pocket
-          </span>
-          <h2 className="mt-2 font-display text-4xl uppercase">
-            Nothing booked yet. Try another night.
-          </h2>
+          <h2 className="text-xl font-bold text-ink">No bookings yet</h2>
           <p className="mt-2 text-sm text-muted">
-            Grab tickets for a gig, fixture, or play in Pune to see your stub here.
+            Book tickets for an upcoming concert, game, conference, or play to see them here.
           </p>
           <Link
             to="/events"
-            className="mt-6 inline-flex items-center justify-center rounded border border-ink bg-ink px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-bone transition-colors hover:border-signal hover:bg-signal hover:text-ink dark:border-bone dark:bg-bone dark:text-ink"
+            className="mt-5 inline-flex items-center justify-center rounded-md bg-rose px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-rose"
           >
-            See what&apos;s on
+            Browse events
           </Link>
         </Card>
       ) : (
@@ -110,28 +101,28 @@ export default function MyBookingsPage() {
         />
       )}
 
-      {/* Confirmation sheet */}
+      {/* Confirmation Dialog */}
       <Modal
         open={Boolean(confirmBooking)}
         onClose={() => setConfirmBooking(null)}
         titleId="cancel-confirm-title"
-        title="Release these seats?"
+        title="Cancel booking?"
         subtitle={confirmBooking?.event?.name}
         maxWidth="max-w-sm"
       >
-        <p className="mt-4 text-sm text-ink dark:text-bone">
-          Cancelling voids your stub for{" "}
-          <strong className="font-mono">
+        <p className="mt-4 text-sm text-ink">
+          Cancelling voids your booking for{" "}
+          <strong>
             {confirmBooking?.tickets} ticket{confirmBooking?.tickets > 1 ? "s" : ""}
           </strong>{" "}
-          and returns the seats right away.
+          and immediately returns those seats to the event.
         </p>
 
         <div className="mt-6 flex justify-end gap-2.5">
           <Button variant="secondary" onClick={() => setConfirmBooking(null)}>
-            Keep stub
+            Keep booking
           </Button>
-          <Button variant="danger" loading={Boolean(cancellingId)} onClick={handleConfirmCancel}>
+          <Button variant="primary" loading={Boolean(cancellingId)} onClick={handleConfirmCancel}>
             Yes, cancel booking
           </Button>
         </div>
