@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.core.exceptions import BadRequestError, ConflictError, NotFoundError
+from app.core.exceptions import BadRequestError, ConflictError, ForbiddenError, NotFoundError
 from app.models.booking import BookingStatus
 from app.services.booking_service import BookingService
 
@@ -74,6 +74,17 @@ class FakeBookingRepository:
             key=lambda b: (b.booked_at, b.id),
             reverse=True,
         )
+
+    def get_by_id(self, booking_id: int) -> FakeBooking | None:
+        return next((b for b in self.bookings if b.id == booking_id), None)
+
+    def cancel_booking_atomic(self, booking_id: int) -> FakeBooking | None:
+        booking = self.get_by_id(booking_id)
+        if booking is None or booking.status != BookingStatus.CONFIRMED.value:
+            return None
+        booking.status = BookingStatus.CANCELLED.value
+        booking.event.seats_available += booking.tickets
+        return booking
 
 
 def _make_event(
@@ -155,4 +166,66 @@ def test_list_my_bookings_returns_only_user_bookings_newest_first() -> None:
 
     mine = service.list_my_bookings(user_id=1)
     assert [b.id for b in mine] == [b3.id, b1.id]
+
+
+def test_cancel_booking_sets_cancelled_and_returns_seats() -> None:
+    now = datetime.now(UTC)
+    event = _make_event(starts_at=now + timedelta(days=2), seats_available=10)
+    repo = FakeBookingRepository([event])
+    service = BookingService(repo)
+    booking = service.book_tickets(user_id=1, event_id=1, tickets=4, now=now)
+    assert event.seats_available == 6
+
+    cancelled = service.cancel_booking(booking_id=booking.id, user_id=1, now=now)
+    assert cancelled.status == BookingStatus.CANCELLED.value
+    assert event.seats_available == 10
+
+
+def test_cancel_booking_non_owner_raises_forbidden() -> None:
+    now = datetime.now(UTC)
+    event = _make_event(starts_at=now + timedelta(days=2), seats_available=10)
+    repo = FakeBookingRepository([event])
+    service = BookingService(repo)
+    booking = service.book_tickets(user_id=1, event_id=1, tickets=2, now=now)
+
+    with pytest.raises(ForbiddenError):
+        service.cancel_booking(booking_id=booking.id, user_id=2, now=now)
+    assert event.seats_available == 8
+
+
+def test_cancel_booking_after_event_start_raises_bad_request() -> None:
+    now = datetime.now(UTC)
+    event = _make_event(starts_at=now + timedelta(hours=1), seats_available=10)
+    repo = FakeBookingRepository([event])
+    service = BookingService(repo)
+    booking = service.book_tickets(user_id=1, event_id=1, tickets=2, now=now)
+
+    with pytest.raises(BadRequestError, match="started"):
+        service.cancel_booking(
+            booking_id=booking.id,
+            user_id=1,
+            now=now + timedelta(hours=2),
+        )
+    assert event.seats_available == 8
+
+
+def test_cancel_booking_twice_raises_conflict() -> None:
+    now = datetime.now(UTC)
+    event = _make_event(starts_at=now + timedelta(days=2), seats_available=10)
+    repo = FakeBookingRepository([event])
+    service = BookingService(repo)
+    booking = service.book_tickets(user_id=1, event_id=1, tickets=2, now=now)
+    service.cancel_booking(booking_id=booking.id, user_id=1, now=now)
+
+    with pytest.raises(ConflictError, match="already cancelled"):
+        service.cancel_booking(booking_id=booking.id, user_id=1, now=now)
+    assert event.seats_available == 10
+
+
+def test_cancel_missing_booking_raises_not_found() -> None:
+    repo = FakeBookingRepository([])
+    service = BookingService(repo)
+
+    with pytest.raises(NotFoundError):
+        service.cancel_booking(booking_id=999, user_id=1)
 
