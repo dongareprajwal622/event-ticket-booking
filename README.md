@@ -205,3 +205,4 @@ TOTAL                                632     20    97%
 - _[Add your personal reflection here: what worked well with AI-assisted TDD, what you reviewed or adjusted manually, and key takeaways from building and testing the system.]_
 
 > **Note:** Raw AI chat history for this project is stored in the `prompts/` directory.
+
