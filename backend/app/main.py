@@ -18,6 +18,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
     register_exception_handlers(app)
     app.include_router(auth.router, prefix="/api")
     app.include_router(events.router, prefix="/api")
@@ -27,6 +28,14 @@ def create_app() -> FastAPI:
     @app.get("/api/health", tags=["health"])
     def health_check() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/", tags=["health"])
+    def root() -> dict[str, str]:
+        return {
+            "message": "Welcome to Event Ticket Booking System API",
+            "status": "running",
+            "docs": "/docs"
+        }
 
     return app
 
