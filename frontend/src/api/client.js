@@ -1,4 +1,10 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
+export function normalizeApiBaseUrl(rawValue) {
+  const raw = (rawValue || "").trim().replace(/\/+$/, "");
+  if (!raw) return "/api";
+  return raw.endsWith("/api") ? raw : `${raw}/api`;
+}
+
+const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 const TOKEN_KEY = "ticketpulse_token";
 const USER_KEY = "ticketpulse_user";
 
