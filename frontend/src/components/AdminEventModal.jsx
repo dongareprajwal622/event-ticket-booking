@@ -69,7 +69,7 @@ export default function AdminEventModal({ open, event, loading, error, onClose, 
 
     const seats = Number(form.seats_available);
     if (!Number.isInteger(seats) || seats < 0) {
-      setValidationError("Seats available must be a whole number >= 0.");
+      setValidationError("Seats available must be bigger than 0.");
       return;
     }
 
